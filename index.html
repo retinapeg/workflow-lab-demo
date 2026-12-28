@@ -217,6 +217,12 @@ footer{margin-top:24px;border-top:1px solid #d7e0dc;padding-top:16px}
  .fiBar strong{grid-column:2;grid-row:1}
  .fiActions button{flex:1 1 auto;min-height:44px}
 }
+.guest-entry{max-width:43rem;padding:clamp(.25rem,2vw,1.5rem)}
+.guest-entry h2{font:400 clamp(1.7rem,3.5vw,2.65rem)/1.12 Georgia,serif;letter-spacing:-.035em;margin:.7rem 0 1rem}
+.guest-entry p{color:var(--muted);line-height:1.6}
+.guest-actions{display:flex;flex-wrap:wrap;align-items:center;gap:.65rem;margin:1.5rem 0}
+.guest-actions a{background:#006b5d;color:white;border-radius:5px;text-decoration:none;font-size:.9rem;font-weight:600;padding:10px 14px}
+.guest-actions a:hover{background:#064f47}
 </style></head>
 <body>
 <header><div class="frame mast"><div class="mark"><svg viewBox="0 0 34 34" width="32" height="32" aria-hidden="true"><path d="M2 28V15h6v13zm9 0V6h6v22zm9 0V12h6v16z" fill="#6fe0bf"/><path d="M29 28V2h4v26z" fill="white"/></svg>Workflow lab</div>
@@ -249,7 +255,7 @@ footer{margin-top:24px;border-top:1px solid #d7e0dc;padding-top:16px}
 <option value="compare">Compare models and teams</option>
 <option value="replay">Trace a workflow</option>
 <option value="cost">Price a mistake</option>
-<option value="remote">Use a private API</option></select></label>
+<option value="remote">Run with an invitation</option></select></label>
 <div id="modeNote"></div></div>
 <div id="local" class="panel" hidden></div>
 <div id="studyBar" hidden>
@@ -288,7 +294,12 @@ footer{margin-top:24px;border-top:1px solid #d7e0dc;padding-top:16px}
 </section>
 <details class="tile"><summary>Case design and review controls</summary><div id="explain"></div><section class="tile" id="peers"></section></details></div>
 <div id="cost" class="panel" hidden><div class="intro"><div><h1>What does a mistake cost?</h1><p>Projection on recorded decisions. Move the incorrect approval slider to change the price of one mistake.</p></div><button class="action" data-preset="budget">Load the GP example</button></div><div id="economy"></div></div>
-<div id="remote" class="panel" hidden><section class="tile" id="privateLab"><h2>Live remote experiments require the private launcher</h2><p>This page has no connection to a provider. Use the private Mac launcher to verify access, estimate cost and set a budget. All other experiments work here without an API key.</p><button data-go="compare">Compare recorded runs</button></section></div></div>
+<div id="remote" class="panel" hidden><section class="tile" id="privateLab"><div class="guest-entry"><div class="kicker">Live replication &nbsp; / &nbsp; Invitation required</div>
+<h2>Will the result hold on a fresh run?</h2>
+<p>Choose a model or team and run the same 12 synthetic cases again. Compare each decision with the recorded study and see which cases changed.</p>
+<div class="guest-actions"><a href="https://br-fancy-shape-bgnehsv9-repeat.compute.c-9.eu-central-1.aws.neon.tech/" rel="noreferrer noopener">Open guest experiment →</a><button data-go="compare">Compare recorded runs</button></div>
+<p class="caption">Your host covers API usage. Use your one-time invitation code on the next page. No API key is needed. Recorded results are available to everyone.</p>
+</div></section></div></div>
 <div id="sources" class="panel" hidden><div class="intro"><div><h1>Research library</h1><p>Rebuild each finding from saved observations. For the small models you can also repeat inference.</p></div><a href="Research.pdf" class="paperLink" target="_blank" rel="noopener">Two-page paper ↗</a></div><div id="researchIndex"></div>
 <details><summary>Transformer internals, equations and original controls</summary>
 <div class="tile"><h2>From words to one of four actions</h2>
@@ -1443,7 +1454,7 @@ function startInstrument(){
   if(id==='sources')window.showFindings();
   if(!['home','sources'].includes(id)){
    $('labMode').value=id;
-   $('modeNote').textContent=({local:'Live local inference · No API cost',compare:'Saved outputs · Estimated USD',replay:'Saved actions · Step by step',cost:'Recorded decisions · Assumed costs',remote:'Private laptop only · Paid inference'})[id]
+   $('modeNote').textContent=({local:'Live local inference · No API cost',compare:'Saved outputs · Estimated USD',replay:'Saved actions · Step by step',cost:'Recorded decisions · Assumed costs',remote:window.privateLive?'Private laptop · Paid inference':'Live API · Host funded'})[id]
   }
   if((id!=='home'||location.hash)&&location.hash!=='#'+id)try{history.replaceState(null,'',id==='home'?location.pathname+location.search:'#'+id)}catch{}
   if(moved)window.scrollTo(0,0);
