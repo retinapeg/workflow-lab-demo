@@ -1423,7 +1423,9 @@ if(typeof module==='object'&&module.exports)module.exports={score,check,keys};
 
 </script><script>/* User controls and visualisation. Model inference is isolated in a CPU worker. */
 function startInstrument(){
- const $=el, pct=x=>x==null?'—':(100*x).toFixed(1)+'%', fmt=x=>Number(x).toLocaleString('en-GB');
+ // Format the ratio directly, matching the paper at decimal ties (6138/12000 = 51.15%).
+ const percent=new Intl.NumberFormat('en-GB',{style:'percent',minimumFractionDigits:1,maximumFractionDigits:1});
+ const $=el, pct=x=>x==null?'—':percent.format(x), fmt=x=>Number(x).toLocaleString('en-GB');
  // The offline HTML lives five levels below the canonical Markdown file.
  if(location.protocol==='file:'&&location.pathname.endsWith('/Workflow-Lab.html')){
   many('a[download]').forEach(a=>{if(a.getAttribute('href')==='RESEARCH_BRIEF.md')a.href='../../../../../RESEARCH_BRIEF.md'})
