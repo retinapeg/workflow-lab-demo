@@ -2078,6 +2078,16 @@ function startInstrument(){
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([bytes],{type:'application/zip'}));
   a.download='Original-Transformer-Controls.zip';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)
  };
+ // Reload collapses the library disclosures. A previous offset can then land
+ // below the entire section. Restore the linked heading after browser state.
+ window.addEventListener('pageshow',event=>{
+  if(event.persisted||location.hash!=='#further-research')return;
+  window.requestAnimationFrame(()=>{
+   if(location.hash!=='#further-research')return;
+   drawPrior();
+   $('further-research').scrollIntoView({block:'start'})
+  })
+ });
  window.addEventListener('hashchange',route);clear();route()
 }
 </script><script>startLab();startInstrument()</script>
