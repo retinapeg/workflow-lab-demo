@@ -161,6 +161,18 @@ footer{margin-top:24px;border-top:1px solid #d7e0dc;padding-top:16px}
 #oversight p.caption{font-size:.81rem}
 #oversight b{color:var(--ink)}
 .lead:has(#oversight[open]){align-items:start}
+.nextResearch{margin-top:24px;font-size:.89rem}
+.nextResearch a{display:inline-block;padding-block:6px;text-decoration:none;font-weight:580}
+.nextResearch a:hover{text-decoration:underline;text-underline-offset:4px}
+#sovereign-ai{display:grid;grid-template-columns:2fr 3fr;gap:24px clamp(28px,6vw,88px);border-top:3px solid var(--a);padding-top:26px;scroll-margin-top:12px}
+#sovereignTitle{font:normal clamp(2rem,3.3vw,2.85rem)/1.14 Georgia,serif;letter-spacing:-.035em;margin:6px 0 16px}
+#sovereign-ai .proposalQuestion{color:var(--ink);font-size:1.15rem;font-weight:570;line-height:1.4;margin-bottom:14px}
+#sovereign-ai dl{margin:0}
+#sovereign-ai dt{font-weight:650}
+#sovereign-ai dt:not(:first-child){padding-top:12px;margin-top:12px;border-top:1px solid var(--line)}
+#sovereign-ai dd{margin:4px 0 0;color:var(--muted)}
+#sovereign-ai .caption{grid-column:1/-1;border-top:1px solid var(--line);padding-top:12px}
+@media(max-width:790px){#sovereign-ai{grid-template-columns:1fr}.nextResearch{margin-top:0}}
 
 /* Evidence index and zero-based replay charts. */
 .fiGrid{display:grid;grid-template-columns:minmax(185px,23%) minmax(0,1fr);column-gap:clamp(24px,4vw,72px);align-items:start;padding-block:20px 30px;border-top:1px solid var(--line)}
@@ -228,7 +240,9 @@ footer{margin-top:24px;border-top:1px solid #d7e0dc;padding-top:16px}
 <div class="l-actions"><button class="action" id="explore">Explore the experiment →</button><button id="methodLink">View evidence</button></div></section>
 <section class="drawing"><div class="kicker" id="figScope"></div><h2 id="figTitle"></h2>
 <div id="leadPlot"></div><p class="caption" id="figNote"></p></section>
-</div></div>
+</div>
+<p class="nextResearch"><a href="#sovereign-ai">Further research · Sovereign AI for NHS productivity <span aria-hidden="true">→</span></a></p>
+</div>
 <div id="labShell" hidden><div class="labHeader">
 <label>Experiment<select id="labMode" aria-label="Choose experiment">
 <option value="local">Run a small model</option>
@@ -281,7 +295,27 @@ footer{margin-top:24px;border-top:1px solid #d7e0dc;padding-top:16px}
 <p>We trained one transformer per domain for 24 epochs. The final token queries four attention heads in one block. Each head computes softmax((qKᵀ) / √d) V, where d is the head width. The largest of four output scores selects the action. The model cannot see the answer key or change its weights during these runs.</p>
 <p>The encoder lowercases words, maps multi-digit numbers to a common token and uses a single unknown token for missing vocabulary. This can erase a distinction that matters. Use the GP → optics reproduction to inspect two such records.</p>
 <p>For the original token viewer, free-text tests, consultation and optional WebGPU controls, download the archived instrument. Unzip and open the HTML locally. Those older trials use their original generator.</p>
-<button id="legacyDownload">Download original controls · ZIP</button></div></details><details><summary>Workflow register, scoring and limitations</summary><div id="guide"></div></details></div>
+<button id="legacyDownload">Download original controls · ZIP</button></div></details><details><summary>Workflow register, scoring and limitations</summary><div id="guide"></div></details>
+<section id="sovereign-ai" aria-labelledby="sovereignTitle" tabindex="-1">
+<div>
+<h2 class="kicker">Further research</h2>
+<h3 id="sovereignTitle">Sovereign AI</h3>
+<p class="proposalQuestion">Can NHS teams spend less time chasing confirmations without closing cases too early?</p>
+<p>We propose running a small model on UK infrastructure, with the NHS controlling access to case data, model weights and audit logs.</p>
+</div>
+<dl>
+<dt>01 &nbsp; GP follow-up</dt>
+<dd>If nobody acknowledges a result, keep it open and alert the team until a named person accepts responsibility.</dd>
+<dt>02 &nbsp; Discharge pharmacy</dt>
+<dd>If stock is unconfirmed, keep the case open until a named pharmacist records how they resolved it.</dd>
+<dt>How to test it</dt>
+<dd>Compare current practice with AI-assisted review on matched, unseen synthetic cases. Measure staff minutes including rework, time to resolution and incorrect closures.</dd>
+<dt>When to stop</dt>
+<dd>Block rollout if even one high-impact case deliberately included in the test closes in error.</dd>
+</dl>
+<p class="caption">Challenge 1 · AI for a more productive NHS &nbsp; / &nbsp; Department of Health and Social Care (DHSC) &nbsp; / &nbsp; Sovereign AI competition guidance, 4 December 2026. No NHS outcomes measured.</p>
+</section>
+</div>
 <footer>Workflow lab &nbsp; / &nbsp; Synthetic research &nbsp; · &nbsp; No patient data or operational decisions &nbsp; · &nbsp; Pricing estimates in USD</footer>
 </main>
 <script>const RECORDS=(()=>{const t=[],r=x=>typeof x==='number'&&0>x?t[-1-x]:x;
@@ -1418,6 +1452,14 @@ function startInstrument(){
   let k=location.hash.slice(1);
   k=({lab:'local',experiments:'local',frontier:'compare',workflows:'replay',evidence:'sources',economics:'cost'})[k]||k;
   if(Object.hasOwn(domains,k)||k==='long')return window.startLocal(k,false);
+  if(k==='sovereign-ai'){
+   tab('sources');
+   // Preserve the shareable link when tab() normalises the library route.
+   try{history.replaceState(null,'','#'+k)}catch{}
+   $(k).focus({preventScroll:true});
+   $(k).scrollIntoView({block:'start'});
+   return
+  }
   if(k==='paper'){tab('local');$('longPaper').open=true;return}
   if(k==='cost')return preset('budget');
   if(k==='replay')return preset('urgent');
