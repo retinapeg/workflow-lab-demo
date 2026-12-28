@@ -928,9 +928,10 @@ function startLab(){
     else if(cross.kind==='parallel')explanation='No crossover. The chosen assumption changes both costs equally.';
     else if(cross.kind==='negative')explanation='No break-even at any non-negative value.';
     else {
-      const precision=Number(cross.x.toFixed(9));
+      // Keep full precision for ranking and plotting. Round only the illustrative threshold.
+      const precision=Number(cross.x.toPrecision(3));
       const point=(k==='scale'||k==='minutes'?'':'$')+precision+(k==='scale'?'×':k==='minutes'?' minutes':'');
-      explanation='Break-even at <b>'+point+'</b>. Above it, '+lookupName(pair[cross.above].p)+' costs less per case.';
+      explanation='Estimated break-even at '+(precision===cross.x?'':'about ')+'<b title="Calculated threshold: '+Number(cross.x.toFixed(9))+'">'+point+'</b>. Above it, '+lookupName(pair[cross.above].p)+' costs less per case.';
       if(cross.x<=bound)out+=`<circle cx="${x(cross.x)}" cy="${y(costs(lines[0],cross.x))}" r="5.7" stroke="#93562c" fill="white" stroke-width="2.5"><title>Break-even ${point}</title></circle>`;
       else explanation+=' The crossing lies outside the displayed range.';
     }
@@ -1553,7 +1554,7 @@ function startInstrument(){
    '18 cases lacked proof for closure. Haiku reviewed six notes without seeing Qwen’s answers. A rule scored 24/24 with trusted fields the models had to infer. I did not observe staff follow-up.',
    'Price a mistake',()=>preset('budget'),'risk'],
   ['Whole workflows','Did teams complete more cases than one model?','Two solo models and three teams tied at 48 out of 48.',
-   'I added discharge pharmacy and scored every step. A wrong order, missed verification or stock error failed the case. In case 403, Qwen chose a cancelled order. Haiku then missed that all three packs were reserved.',
+   'I added discharge pharmacy and required every step to be correct. In case 403, Qwen chose a cancelled prescription. Haiku stopped at verification. The system never reached the stock check that would have revealed all three packs were reserved.',
    'Recorded runs · 12 cases per workflow','Cases with every required step correct',plotTeams,
    'Rx means discharge pharmacy. Each team worked on the same cases. Astra with Fable beat self-review on one of 128 matched decisions. A separate solo Astra run also got it right, so the gain cannot be credited to Fable alone.',
    'Trace pharmacy case 403',()=>{$('workflow').value='pharmacy';panel='replay';loadGroup('sol','switch','403')},'cases'],
