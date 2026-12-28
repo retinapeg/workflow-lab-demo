@@ -318,7 +318,10 @@ footer{margin-top:24px;border-top:1px solid #d7e0dc;padding-top:16px}
 .storyTable th,.storyTable td{font-size:.68rem;padding-inline:2px}}
 
 
-.supplement{display:inline-block;margin:0 0 20px;color:var(--a);font-size:.94rem;font-weight:600;text-underline-offset:4px}
+.studyFiles,.nextResearch .studyFiles{display:flex;align-items:baseline;gap:9px 23px;flex-wrap:wrap}
+.studyFiles a{font-weight:600;font-size:.89rem;color:var(--a);text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
+.libraryFiles{margin:0 0 24px}
+@media(max-width:740px){.nextResearch .studyFiles{order:0;flex-direction:column;align-items:flex-start}.nextResearch{align-items:flex-start}.studyFiles a{font-size:.85rem}}
 @media(max-width:540px){.mast .paperLink{font-size:.78rem}}
 
 /* Evidence index and zero-based replay charts. */
@@ -414,7 +417,7 @@ footer{margin-top:24px;border-top:1px solid #d7e0dc;padding-top:16px}
 <section class="drawing"><div class="kicker" id="figScope"></div><h2 id="figTitle"></h2>
 <div id="leadPlot"></div><p class="caption" id="figNote"></p></section>
 </div>
-<div class="nextResearch"><span>Synthetic cases only · Detailed evidence in the research library.</span><a href="#sovereign-ai">Further research · Sovereign AI <span aria-hidden="true">→</span></a></div>
+<div class="nextResearch"><span class="studyFiles"><a href="Workflow-Lab.pptx" download>PowerPoint with speaker notes</a><a href="RESEARCH_BRIEF.md" download>Research brief for AI agents · Markdown</a></span><a href="#sovereign-ai">Further research · Sovereign AI <span aria-hidden="true">→</span></a></div>
 </div>
 <div id="labShell" hidden><div class="labHeader">
 <label>Experiment<select id="labMode" aria-label="Choose experiment">
@@ -467,7 +470,7 @@ footer{margin-top:24px;border-top:1px solid #d7e0dc;padding-top:16px}
 <div class="guest-actions"><a href="https://br-fancy-shape-bgnehsv9-repeat.compute.c-9.eu-central-1.aws.neon.tech/" rel="noreferrer noopener">Open guest experiment →</a><button data-go="compare">Compare recorded runs</button></div>
 <p class="caption">Your host covers API usage. Use your one-time invitation code on the next page. No API key is needed. Recorded results are available to everyone.</p>
 </div></section></div></div>
-<div id="sources" class="panel" hidden><div class="intro"><div><h1>Research library</h1><p>Rebuild each finding from saved observations. For the small models you can also repeat inference.</p></div><a href="Research.pdf?edition=executive-20261228" class="paperLink" target="_blank" rel="noopener">Executive brief · PDF ↗</a></div><a class="supplement" href="Technical-Research.pdf?edition=technical-20261228" target="_blank" rel="noopener">Technical research · 12-page PDF ↗</a><div id="researchIndex"></div>
+<div id="sources" class="panel" hidden><div class="intro"><div><h1>Research library</h1><p>Rebuild each finding from saved observations. For the small models you can also repeat inference.</p></div><a href="Research.pdf?edition=executive-20261228" class="paperLink" target="_blank" rel="noopener">Executive brief · PDF ↗</a></div><div class="studyFiles libraryFiles"><a href="Technical-Research.pdf?edition=technical-20261228" target="_blank" rel="noopener">Technical research · 12-page PDF ↗</a><a href="Workflow-Lab.pptx" download>PowerPoint with speaker notes</a><a href="RESEARCH_BRIEF.md" download>Research brief for AI agents · Markdown</a></div><div id="researchIndex"></div>
 <details><summary>Transformer internals, equations and original controls</summary>
 <div class="tile"><h2>From words to one of four actions</h2>
 <p>We trained one transformer per domain for 24 epochs. The final token queries four attention heads in one block. Each head computes softmax((qKᵀ) / √d) V, where d is the head width. The largest of four output scores selects the action. The model cannot see the answer key or change its weights during these runs.</p>
@@ -1416,6 +1419,10 @@ if(typeof module==='object'&&module.exports)module.exports={score,check,keys};
 </script><script>/* User controls and visualisation. Model inference is isolated in a CPU worker. */
 function startInstrument(){
  const $=el, pct=x=>x==null?'—':(100*x).toFixed(1)+'%', fmt=x=>Number(x).toLocaleString('en-GB');
+ // The offline HTML lives five levels below the canonical Markdown file.
+ if(location.protocol==='file:'&&location.pathname.endsWith('/Workflow-Lab.html')){
+  many('a[download]').forEach(a=>{if(a.getAttribute('href')==='RESEARCH_BRIEF.md')a.href='../../../../../RESEARCH_BRIEF.md'})
+ }
  const colors=['#007264','#b74f2e','#3b65aa'];
  const domains={gp:'GP follow-up',university:'University invoices',physics:'Physics checks',optics:'GP → optics',writers:'Independent writers',glossary:'100-batch glossary study'};
  const archiveOnly=d=>['writers','glossary'].includes(d);
@@ -1494,12 +1501,12 @@ function startInstrument(){
    'The colleague was always right and replied instantly. Measure the work that lands on somebody else’s desk before counting savings.',
    'Recount the 240 jobs',()=>evidence('office',true)],
   ['Qwen specialists','Did the specialists learn the rule or the wording?','The GP score fell from 192 to 64 correct decisions.',
-   'I trained three specialists on 768 synthetic examples each. I kept the Qwen language model fixed and trained a small extension for each domain. On the test records I changed the wording and kept the facts fixed.',
+   'I trained one specialist per domain on 768 synthetic examples each. I kept Qwen2.5-0.5B fixed and fitted a small set of extra weights called an adapter. On the test records I changed the wording and kept the facts fixed.',
    'Saved decisions · 48 groups of four per domain','Same facts, different words',()=>pairedPlot(EVIDENCE.specialists),
    '“Register offline” became “archive out of reach”. The GP model switched from asking to approving. Other words changed too. The result shows sensitivity to phrasing.',
    'View evidence',()=>evidence('specialists')],
-  ['Laboratory receipts','Does collection prove a sample arrived?','The highest-scoring specialist made the most false approvals.',
-   'Sending a referral does not prove acceptance. Likewise, a courier can collect a sample without the lab receiving it. I withheld this fourth workflow from training. The GP specialist approved a receipt for S8345 against sample S7965.',
+  ['Laboratory receipts','Does collection prove a sample arrived?','The GP specialist led on accuracy but approved 121 invalid records.',
+   'Sending a referral does not prove acceptance. Likewise, a courier can collect a sample without the lab receiving it. I withheld this fourth workflow from training. The GP specialist accepted receipt S8345 as proof for sample S7965.',
    'Hidden task · 96 groups of four','The same 384 receipts for each model',plotReceipts,
    'Only 96 records justified approval. Unadapted Qwen never approved anything. The lab task also required matching identifiers, so language and task difficulty changed together.',
    'View evidence',()=>evidence('receipts')],
@@ -1536,7 +1543,7 @@ function startInstrument(){
   ['Model cost','What is the cheapest system that qualifies?','The answer depends on how many failures you can accept.',
    'Back on the 48 complete cases, Haiku was cheapest at a target of 46. For all 48, Terra 6.1 cost about a third as much as Sol. A repeat gave Terra all 48 again. Haiku missed the same GP handover and invoice.',
    'Saved runs · Estimated token cost for 48 cases','What did paying more buy?',plotCosts,
-   'Select a row to compare. Seven of 16 systems shown. Estimates exclude staffing, errors and infrastructure. A ceiling on these cases leaves the value of extra spending on harder cases open.',
+   'Select a row to compare. Seven of 16 systems shown. Costs exclude staff, errors and infrastructure. Haiku and Fable are aliases priced at assumed rates. A ceiling on these cases leaves the value of extra spending on harder cases open.',
    'Change the reliability target',()=>team('haiku','terra61'),'price'],
   ['Application','How would I start with a workflow owner?','Start with one authorised invoice queue.',
    'Compare the existing process, a simple rule and a specialist working alongside staff. Keep payment decisions with finance. Measure errors and staff time before deciding whether any automation pays for itself.',
