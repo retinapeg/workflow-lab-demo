@@ -155,6 +155,12 @@ footer{margin-top:24px;border-top:1px solid #d7e0dc;padding-top:16px}
 #least{font-size:.91rem;color:var(--a);margin-bottom:12px}.figrow strong{white-space:nowrap}
 #sources>details .tile button{margin-top:12px}
 @media(max-width:600px){.targetRow{gap:8px;font-size:.82rem}.chapters button .ordinal{display:none}.chapters button{font-size:.76rem}}
+#oversight{border-left:3px solid var(--a);padding:1px 0 1px 14px;margin-top:18px;line-height:1.43}
+#oversight summary{font-size:1rem;line-height:1.4}
+#oversight p{font-size:.91rem;margin:10px 0 0}
+#oversight p.caption{font-size:.81rem}
+#oversight b{color:var(--ink)}
+.lead:has(#oversight[open]){align-items:start}
 
 /* Evidence index and zero-based replay charts. */
 .fiGrid{display:grid;grid-template-columns:minmax(185px,23%) minmax(0,1fr);column-gap:clamp(24px,4vw,72px);align-items:start;padding-block:20px 30px;border-top:1px solid var(--line)}
@@ -213,6 +219,12 @@ footer{margin-top:24px;border-top:1px solid #d7e0dc;padding-top:16px}
 <button data-chapter="0"><span class="ordinal">01 &nbsp; </span>Model cost</button><button data-chapter="1"><span class="ordinal">02 &nbsp; </span>Workflow length</button><button data-chapter="2"><span class="ordinal">03 &nbsp; </span>Cost of mistakes</button></div>
 <div class="lead">
 <section><h2 id="conclusion"></h2><p id="meaning"></p>
+<details id="oversight" hidden><summary>If someone clicks Approve without checking, what still prevents the loss?</summary>
+<p class="caption">Proposed safeguards · These examples were not tested.</p>
+<p><b>Finance.</b> A missing invoice can mean late fees. A model can flag the amount at risk. For a large payment, block release until finance matches the invoice to the order and receipt.</p>
+<p><b>Discharge pharmacy.</b> A rare shortage can have serious consequences. Keep the case open until a named pharmacist records a resolution. Escalate if nobody takes ownership.</p>
+<p><b>Test the review.</b> Give reviewers cases with known errors. Count how many errors reach release, how many valid cases stall and how much time review takes. An approval log alone cannot show whether the control works.</p>
+</details>
 <div class="l-actions"><button class="action" id="explore">Explore the experiment →</button><button id="methodLink">View evidence</button></div></section>
 <section class="drawing"><div class="kicker" id="figScope"></div><h2 id="figTitle"></h2>
 <div id="leadPlot"></div><p class="caption" id="figNote"></p></section>
@@ -609,6 +621,11 @@ function startLab(){
       <div class="ec-limit"><label><input type="checkbox" id="ec-cap" ${state.capped?'checked':''}> Limit consequential failures</label>
       <input id="ec-limit" type="number" value="${state.limit}" aria-label="Maximum failures per batch" min="0" max="${policies()[0].n}" step="1" ${state.capped?'':'disabled'}></div>
       <p id="ec-limits"></p>
+      <details><summary>Which risks should block an action?</summary>
+        <p><b>In this calculator</b> a failed priority case excludes that policy. Other error prices and the staff time per referral are assumptions. We did not measure human review quality, clinical harm or reputational damage.</p>
+        <p><b>For a pilot</b> the workflow owner sets blocking rules first. A model can extract amounts, due dates and penalty clauses for finance to check. Use verified terms and the probability of an unrecovered loss. A payment’s face value is only the exposure.</p>
+        <p>Compare costs only among policies that pass those checks. Have a named reviewer independently verify the source and record the resolution. Test whether damaging mistakes still get through.</p>
+      </details>
     </div>`;
   }
   function scenario(newValue){
@@ -1119,12 +1136,14 @@ function startInstrument(){
   'Recorded local simulation · 1,000 batches','Paths still correct at each step',
   '12,000 simulated GP paths. After an error, later actions were scored on the reference path. This is a separate test from the 48 cases.','Run the 32-step experiment','small'],
   ['Equal scores can hide different costs.',
-  'Both policies got 12 of 24 handovers right. Checking proposed closures first halved false closures but sent three more cases to staff. The choice depends on the price of each error.',
+  'Both policies got 12 of 24 handovers right. Checking proposed closures first cut false closures from six to three. Staff referrals rose from five to eight.',
   'Recorded decisions · GP handovers','Outcomes with six reviews',
-  'Separate one-step study. Six review slots in each policy. The counts are observed. The financial consequences in the lab are assumptions.','Price a mistake','risk']
+  'Haiku reviewed six notes per policy. We counted referrals to staff. We did not observe what staff checked or which errors they caught.','Price a mistake','risk']
  ];
  const policy=(d,key)=>RECORDS[d].policies.find(p=>p.id===key);
  function chapter(i){
+  $('oversight').hidden=i!==2;
+  if(i!==2)$('oversight').open=false;
   const [title,meaning,scope,heading,foot,cta,evidence]=chapterData[i];
   for(const [k,v] of Object.entries({conclusion:title,meaning,figScope:scope,figTitle:heading,figNote:foot,explore:cta}))$(k).textContent=v;
   many('[data-chapter]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.chapter===i)));
