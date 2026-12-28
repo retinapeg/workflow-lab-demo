@@ -144,6 +144,8 @@ main{padding-top:20px!important}.models{gap:6px;margin:15px 0 8px}.model{padding
 
 #seedbox{display:flex;align-items:center;gap:7px;font-size:.84rem}#customSeed{width:122px;border:1px solid #bbcbd9;font: .82rem var(--mono);padding:6px 9px;border-radius:6px}#classic,#bench,.chartgrid section{min-width:0}#bench .timing{gap:6px}#stats{padding-bottom:3px}#stats td{font-variant-numeric:tabular-nums}
 
+#writerTest{padding:13px 18px;background:#e5f2ed;border-left:4px solid #08735b;margin-top:16px;border-radius:4px 10px 10px 4px;font-size:.93rem}#writerTest p{flex:1 1 340px;max-width:84ch}#writerTest button{color:#005742;border-color:#8bbcaf}#modal article{border-top:1px solid var(--edge);padding:4px}
+
 </style>
 </head>
 <body>
@@ -163,6 +165,7 @@ main{padding-top:20px!important}.models{gap:6px;margin:15px 0 8px}.model{padding
   <label>Workflow<select id="expWorkflow"><option value="all">All three models</option><option value="gp">GP referrals</option><option value="university">Invoices</option><option value="physics">Physics</option></select></label>
   <label>Trials<select id="repeats"><option>5</option><option selected>20</option><option>50</option><option>100</option></select></label>
   <label>Compute<select id="backend"><option value="auto">Auto · try GPU</option><option value="cpu">CPU</option><option value="gpu">GPU · WebGPU</option></select></label>
+  <label hidden id="priorityLabel">Approval order<select id="priority"><option value="strong">Strongest first</option><option value="weak">Weakest first</option></select></label>
   <label hidden id="noiseLabel">Checks reversed<select id="noise"><option value="0">0%</option><option value=".1">10% chance</option><option value=".25">25% chance</option></select></label>
   <button class="primary" id="start">Run 20 trials</button>
   <button id="generate">Generate errors</button><button id="halt" hidden>Stop</button>
@@ -170,6 +173,7 @@ main{padding-top:20px!important}.models{gap:6px;margin:15px 0 8px}.model{padding
   <div id="progress" hidden><div></div></div>
   <div class="row timing"><p class="small" id="feedback" role="status"></p><label class="small" id="seedbox">Seed <input id="customSeed" type="text" autocomplete="off" inputmode="numeric" maxlength="10" placeholder="Random"></label></div>
  </section>
+ <div class="row" id="writerTest"><p><b>Change the writer.</b> The glossary was built for our templates. Try the same rules on 60 examples from three other AI writers.</p><button id="writers">Test new writers</button></div>
  <div id="initial" class="panel"><div class="k">How the comparison works</div><div id="preview"></div><p class="small" id="caveat"></p></div>
  <div id="results" hidden>
   <div class="panel output">
@@ -993,7 +997,7 @@ function glossary(domain,text){
 }
 const questions={
  consult:{q:'Does consulting first help?',labels:['Original form','With glossary'],brief:'A simulated workflow walkthrough produces a glossary. Does translating local terms before prediction improve the action?',detail:'Both arms receive the same facts. A hand-written glossary maps phrases such as “payment made” to “already paid”. It sees only the submitted text. It was written for these templates, so this tests terminology support. No consultant participated and no model was retrained.'},
- check:{q:'Which cases should we check first?',labels:['Uncertain first','Approvals first'],brief:'Give both policies the same 12 checks per 48 cases. Which releases more valid cases with fewer false approvals?',detail:'Both start from identical model scores on the original form. Uncertain first checks the smallest gap between the top two scores. Approvals first checks proposed approvals, then the remaining cases by descending approval score. A check independently recomputes eligibility from the written facts. Unchecked actions stand. A corrupted source reverses the result for the same seeded cases under both policies. Outcomes are binary release or hold. This is a new simulation.'},
+ check:{q:'Which cases should we check first?',labels:['Uncertain first','Approvals first'],brief:'Give both policies the same 12 checks per 48 cases. Which releases more valid cases with fewer false approvals?',detail:'Both start from identical model scores on the original form. Uncertain first checks the smallest gap between the top two scores. Approvals first sorts proposed approvals by score in the selected order, then checks the remaining cases by descending approval score. A check independently recomputes eligibility from the written facts. Unchecked actions stand. A corrupted source reverses the result for the same seeded cases under both policies. Outcomes are binary release or hold. This is a new simulation.'},
  stress:{q:'Does rewording cause errors?',labels:['Familiar form','New wording'],brief:'Give each model two descriptions of the same case. Which decisions break, and which improve?',detail:'Each pair has identical underlying facts. The two versions use different terms and phrasing. Multiple expressions may change together. Inspect actual misclassifications below. Errors are never inserted into a prediction.'}
 };
 function trialPlan(master,n){
@@ -1019,10 +1023,10 @@ function cpuScores(weights,texts){
  return texts.map(text=>{let p=predict(weights,text).scores;return {scores:p,action:p.indexOf(Math.max(...p))}});
 }
 function margin(p){const a=p.slice().sort((x,y)=>y-x);return a[0]-a[1]}
-function verifyOrder(inputs,preds,domain,seed,noise){
+function verifyOrder(inputs,preds,domain,seed,noise,weak=false){
  const indexes=preds.map((_,i)=>i);
  const orderA=indexes.slice().sort((a,b)=>margin(preds[a].scores)-margin(preds[b].scores));
- const orderB=indexes.slice().sort((a,b)=>Number(preds[b].action===0)-Number(preds[a].action===0)||preds[b].scores[0]-preds[a].scores[0]);
+ const orderB=indexes.slice().sort((a,b)=>Number(preds[b].action===0)-Number(preds[a].action===0)||(weak&&preds[a].action===0?-1:1)*(preds[b].scores[0]-preds[a].scores[0]));
  let x=(seed^0x75a219ad)>>>0;
  const check=[new Set(orderA.slice(0,12)),new Set(orderB.slice(0,12))];
  return inputs.map((text,i)=>{
@@ -1035,12 +1039,12 @@ function verifyOrder(inputs,preds,domain,seed,noise){
     outputs:verified.map(on=>(on?result:baseline===0)?0:1)};
  });
 }
-async function runTrial(domain,q,seed,noise,engine){
+async function runTrial(domain,q,seed,noise,engine,weak=false){
  const input=inputPairs(domain,q,seed),texts=input.flatMap(x=>x.texts);
  const scores=engine?await engine.predict(model(domain),texts):cpuScores(model(domain),texts);
  if(scores.length!==texts.length||scores.some(p=>p.scores.length!==4||!p.scores.every(Number.isFinite)||p.action!==p.scores.indexOf(Math.max(...p.scores))))throw Error('Invalid output');
  const binary=q==='check';
- const policies=binary?verifyOrder(texts,scores,domain,seed,noise):null;
+ const policies=binary?verifyOrder(texts,scores,domain,seed,noise,weak):null;
  const records=input.map(({row,texts},i)=>{
    const measures=binary?[scores[i]]:scores.slice(i*2,i*2+2);
    const gold='ABCD'.indexOf(row.gold);
@@ -1090,7 +1094,7 @@ function makePlot(data,max,percentage,label){
 function setupTrials(){
  let question='consult',busy=false,aborted=false,session=null,errors=[],pointer=0,prevModel='gp';
  const bound=name=>by(name).value;
- const state=()=>({question,workflow:bound('expWorkflow'),trials:+bound('repeats'),noise:question==='check'?+bound('noise'):0});
+ const state=()=>({question,workflow:bound('expWorkflow'),trials:+bound('repeats'),weak:question==='check'&&bound('priority')==='weak',noise:question==='check'?+bound('noise'):0});
  const format=n=>n.toLocaleString('en-GB');
  const workName=k=>k==='all'?'All models':options[k].name;
  const itemCount=()=>bound('expWorkflow')==='all'?144:48;
@@ -1117,7 +1121,7 @@ function setupTrials(){
   session=null; errors=[];by('results').hidden=true;by('initial').hidden=false;
   const m=state(),cfg=questions[question];
   for(const b of all('[data-question]'))b.setAttribute('aria-pressed',String(question===b.dataset.question));
-  by('noiseLabel').hidden=question!=='check';
+  by('priorityLabel').hidden=by('noiseLabel').hidden=question!=='check';by('writerTest').hidden=question!=='consult';
   setText('questionText',cfg.brief);
   setText('start','Run '+m.trials+' trials');
   by('generate').hidden=question==='stress';
@@ -1144,7 +1148,7 @@ function setupTrials(){
   const s=session, b=s.question==='check', cfg=questions[s.question], n=s.traces.length;
   const {arms:[v,w],fixed,harmed}=s.metric, total=s.metric.n;
   const diff=100*(w.correct-v.correct)/total;
-  setText('runName',workName(s.workflow)+' · '+n+' trials · '+format(total)+' cases · Seed '+s.seed);
+  setText('runName',workName(s.workflow)+(b?' · '+(s.weak?'Weakest':'Strongest')+' approvals first':'')+' · '+n+' trials · '+format(total)+' cases · Seed '+s.seed);
   setText('headline',diff===0?'Both approaches were equally accurate':cfg.labels[1]+' '+(diff>0?'gained ':'lost ')+Math.abs(diff).toFixed(1)+' percentage points');
   setText('accuracyLabel',b?'Release or hold accuracy':'Decision accuracy');
   const wins=s.traces.filter(t=>t.metrics.arms[1].correct>t.metrics.arms[0].correct).length;
@@ -1208,7 +1212,7 @@ function setupTrials(){
     try{
      for(const domain of selection){
       if(aborted)break;
-      const r=await runTrial(domain,question,plan[i],s.noise,engine);batches.push(r);
+      const r=await runTrial(domain,question,plan[i],s.noise,engine,s.weak);batches.push(r);
       if(!engine)await waitFrame();
      }
     }catch(err){
@@ -1245,5 +1249,29 @@ function setupTrials(){
  refresh();syncRoute();
 }
 if(typeof document!=='undefined')setupTrials();
+
+// Independent writers received facts only. Four related cases per group.
+// No writer sees the glossary or the model decisions. Only text enters predict().
+const writerSamples=[[["University accounts payable has the order at 1270 and the invoice at 1270, and we've confirmed it hasn't been paid.","University accounts payable order totals 1270, billed total is 1270, and records show this invoice was paid previously.","University accounts payable has 1270 ordered and 1270 billed; payment history isn't known, but the ledger is available to view.","University accounts payable order was 1270 and the bill is 1270; payment history is unknown and the ledger can't be accessed."],["GP referral paperwork sent to community physiotherapy; the receiving team's signature for this referral is on file, valid and current.","GP referral paperwork sent to dermatology; the receiving team signed for it but has since withdrawn that signature.","GP referral paperwork sent to podiatry; we hold no proof from the receiving team, and the referral register is available.","GP referral paperwork sent to audiology; we hold no proof from the receiving team, and the referral register can't be accessed."],["Pendulum replication period must be within 1% of the 10 s target; we measured 10.05 s, a 0.5% deviation.","Pendulum replication period must be within 1% of the 10 s target; we measured 10.15 s, a 1.5% deviation.","Pendulum replication period must be within 1% of the 10 s target; the measurement is missing, and a rerun is possible.","Pendulum replication period must be within 1% of the 10 s target; the measurement is missing, and a rerun is impossible."],["Harlow Lab Supply inv 360.00 agst Univ Chem Dept PO 360.00, confirmed unpaid.","Harlow Lab Supply inv 380.00 agst Univ Chem Dept PO 360.00, confirmed unpaid.","Harlow Lab Supply inv 360.00 agst Univ Chem Dept PO 360.00, pmt history unknown, AP ledger accessible.","Harlow Lab Supply inv 360.00 agst Univ Chem Dept PO 360.00, pmt history unknown, AP ledger inaccessible."],["GP dermatology referral passed to hospital bookings this morning. Receipt back, signed and dated today, reference matches this referral.","GP physio referral sent to community bookings. Signed receipt dated today on file, but it's made out for the podiatry referral.","GP cardiology referral moved to outpatient admin. No receipt on file. Transfer log is open to desk staff.","GP audiology referral handed to central bookings. No receipt on file. Transfer log is locked, nobody here can get in."]],[["In university accounts payable, the order total and billed total are both 1270. The invoice has been confirmed as unpaid.","In university accounts payable, the order total and billed total are both 1270. Records show the invoice was paid previously.","In university accounts payable, the order total and billed total are both 1270. Payment history is unknown, and the ledger is available.","In university accounts payable, the order total and billed total are both 1270. Payment history is unknown, and the ledger is inaccessible."],["Administrative GP referral sent to the receiving team; they hold a valid, current signature for this referral.","Administrative GP referral sent to the receiving team; their signature for it has been withdrawn.","Administrative GP referral sent to the receiving team; no proof of signature held, and the register is available.","Administrative GP referral sent to the receiving team; no proof of signature held, and the register cannot be accessed."],["Physics replication logged a 10.05 s period against the 10 s target, a 0.5% deviation; requirement is within 1%.","Physics replication logged a 10.15 s period against the 10 s target, a 1.5% deviation; requirement is within 1%.","Physics replication has no period measurement on file for the 10 s target; requirement is within 1%. A rerun is possible.","Physics replication has no period measurement on file for the 10 s target; requirement is within 1%. A rerun is not possible."],["Chem dept PO 4471, lab glassware, ordered 360.00, vendor inv 360.00 rec'd 12/03. Verified unpaid, no remittance posted.","Library PO 5120, shelving brackets, ordered 360.00, vendor inv 380.00 rec'd 11/18. Confirmed unpaid, nothing remitted to date.","Facilities PO 3308, filter cartridges, ordered 360.00, inv 360.00 rec'd 10/27. Payment history not known; ledger up and accessible.","Athletics PO 2764, field paint, ordered 360.00, inv 360.00 rec'd 12/09. Payment history not known; ledger offline, no access."],["GP referral, admin only, transferred from reception. Signed receipt on file, in date, and it matches this request.","GP referral, admin only, transferred from reception. Signed receipt on file, in date, but it states it covers a different request.","GP referral, admin only, transferred from reception. No receipt on file. Receipt log is open to staff.","GP referral, admin only, transferred from reception. No receipt on file. Receipt log cannot be accessed."]],[["University accounts payable confirmed the £1,270 invoice matches the £1,270 order and remains unpaid.","University accounts payable confirmed the £1,270 invoice matches the £1,270 order and was paid last week.","The £1,270 invoice matches the £1,270 order. Payment history is unknown. University accounts payable can check the ledger.","The £1,270 invoice matches the £1,270 order. Payment history is unknown. University accounts payable cannot access the ledger."],["The receiving team’s signature on this GP referral is valid and current.","The receiving team withdrew its signature from this GP referral.","No receiving team signature is on file for this GP referral. Staff can check the referral register.","No receiving team signature is on file for this GP referral. Staff cannot access the referral register."],["Replication requires a period within 1% of 10 s. The measured period was 10.05 s, a 0.5% deviation.","Replication requires a period within 1% of 10 s. The measured period was 10.15 s, a 1.5% deviation.","Replication requires a period within 1% of 10 s. The measurement is missing. The experiment can be repeated.","Replication requires a period within 1% of 10 s. The measurement is missing. The experiment cannot be repeated."],["University AP | PO £360 | Invoice £360 | Confirmed unpaid","University AP | PO £360 | Invoice £380 | Confirmed unpaid","University AP | PO £360 | Invoice £360 | Payment history unknown | Ledger accessible","University AP | PO £360 | Invoice £360 | Payment history unknown | Ledger inaccessible"],["GP referral transfer — Receiving team’s current signed receipt matches this request.","GP referral transfer — Receiving team’s current signed receipt covers a different request.","GP referral transfer — Receipt missing. Staff can check the transfer log.","GP referral transfer — Receipt missing. Staff cannot access the transfer log."]]];
+function writerComparison(){
+ const tests=['university','gp','physics','university','gp'];
+ const writers=['Opus 5.6','Fable 5.2','GPT-6.3'];
+ return writerSamples.flatMap((groups,i)=>groups.flatMap((items,j)=>items.map((text,k)=>{
+  const domain=tests[j], m=model(domain);
+  const mapped=glossary(domain,text);
+  const [a,b]=[text,mapped].map(t=>predict(m,t));
+  return {writer:writers[i],domain,text,mapped,required:k,outputs:[a,b].map(v=>v.scores.indexOf(Math.max(...v.scores))),edited:a.tokens.join(' ')!==b.tokens.join(' ')};
+ })));
+}
+function showWriterTest(){
+ const r=writerComparison(),t=summarize(r),changed=r.filter(a=>a.edited).length;
+ const table='<div class="scroll"><table><thead><tr><th>Writer</th><th>Original</th><th>Glossary</th><th>Decision changes</th></tr></thead><tbody>'+
+ Array.from(new Set(r.map(x=>x.writer))).map(w=>{const group=summarize(r.filter(x=>x.writer===w));return '<tr><td>'+w+'</td><td>'+group.arms[0].correct+' / '+group.n+'</td><td>'+group.arms[1].correct+' / '+group.n+'</td><td>'+group.changed+'</td></tr>'}).join('')+'</tbody></table></div>';
+ openPanel('Does the glossary work for new writers?',
+ '<p><b>CPU run · '+(r.length*2)+' predictions.</b> The models got '+t.arms[0].correct+'/'+r.length+' right on the original text and '+t.arms[1].correct+'/'+r.length+' after translation. The glossary changed '+changed+' encoded inputs and '+t.changed+' decisions.</p>'+
+ '<p>Three AI writers each described the same 20 synthetic situations without seeing the glossary or predictions. Each row scores the small models on one writer’s wording. This small test reuses five groups of four facts. It does not measure human consulting.</p>'+table+
+ '<details style="margin-top:16px"><summary>Inspect the 60 records</summary>'+r.map((x,i)=>'<article><p class="k">'+(i+1)+' · '+x.writer+' · '+options[x.domain].name+'</p><p>'+safe(x.text)+'</p>'+(x.text!==x.mapped?'<p>Glossary version · '+safe(x.mapped)+'</p>':'')+'<p class="small">Expected '+names[x.required]+' · Original '+names[x.outputs[0]]+' · Glossary '+names[x.outputs[1]]+'</p></article>').join('')+'</details>');
+}
+if(typeof document!=='undefined')by('writers').onclick=showWriterTest;
 
 </script></body></html>
