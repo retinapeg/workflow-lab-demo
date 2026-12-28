@@ -140,7 +140,7 @@ footer{margin-top:24px;border-top:1px solid #d7e0dc;padding-top:16px}
 .drawing{min-width:0;padding:23px 26px}.drawing h2{font-size:1.2rem}
 #leadPlot{margin:14px 0}.figrow,.metricRow{display:grid;align-items:center;grid-template-columns:106px minmax(12px,1fr) 68px 56px;gap:8px;text-align:right;padding:7px 0;font-size:.87rem;background:none;width:100%;border:0;border-radius:0}
 .figrow b,.metricRow b,.figrow.labels span:first-child,.figrow.labels span:nth-child(2){text-align:left;font-weight:570}
-.figrow.labels{font-size:.76rem;color:var(--muted);padding:0 0 7px;border-bottom:1px solid var(--line)}.figrow:hover{background-color:#f0f7f4}.spark{display:block;background:#f0f3f2}.spark i{display:block;height:12px}.figrow.length{grid-template-columns:77px auto 66px}.metricRow{grid-template-columns:125px 1fr}.duoMark{display:grid;grid-template-columns:auto 35px;align-items:center}.duoMark i{height:9px}
+.figrow.labels{font-size:.76rem;color:var(--muted);padding:0 0 7px;border-bottom:1px solid var(--line)}.figrow:hover{background-color:#f0f7f4}.spark{display:block;background:#f0f3f2}.spark i{display:block;height:12px}.figrow.length{grid-template-columns:77px auto 66px}.metricRow{grid-template-columns:125px 1fr}.duoMark{display:grid;grid-template-columns:minmax(0,1fr) 54px;align-items:center}.duoMark i{height:9px}
 .labHeader{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-block:20px 14px;border-bottom:1px solid #ccd8d4}.labHeader label{display:flex;align-items:center;gap:14px;font-size:.89rem;font-weight:600;color:#42605f}.labHeader select{color:#0e483e;font-size:1rem}
 #modeNote,.labHeader label{font-size:.85rem;color:#425e65}
 #studyBar{border-bottom:0;padding-bottom:0}#shortlist{font-size:.84rem}#shortlist .shortcuts{margin:10px 0}.panel .intro{margin-top:22px}.panel h1:not(.opening h1){font-size:1.55rem}
@@ -267,15 +267,16 @@ footer{margin-top:24px;border-top:1px solid #d7e0dc;padding-top:16px}
  #prevChapter{margin-left:0}#nextChapter{margin-left:auto}
 }
 
-/* A page of findings corresponds to one numbered page of the briefing. */
+/* The seven main findings follow the slide order. */
 #home .opening{padding:clamp(21px,4vh,45px) 0 20px}
-#home .opening h1{max-width:37ch;font-size:clamp(2.1rem,3.55vw,3.25rem);letter-spacing:-.036em;line-height:1.09}
-#home .stepLine{display:flex;gap:10px;padding:12px 0;align-items:center;border-block:1px solid var(--line)}
-#home .stepInfo{font-size:.87rem;font-weight:480;color:var(--muted);order:1}
+#home .opening h1{max-width:none;font-size:clamp(2.1rem,3.32vw,2.875rem);letter-spacing:-.036em;line-height:1.09}
+#storyLead{max-width:92ch;text-wrap:pretty}
+#home .stepLine{display:flex;gap:16px;padding:12px 0;align-items:center;border-block:1px solid var(--line)}
+#home .stepInfo{font-size:.9rem;font-weight:480;color:var(--muted);order:1}
 #home #stepPick{display:block;min-width:0;width:264px;max-width:none;color:#12374c;font-weight:650;font-size:.94rem;background-color:#f5f8f8;border:1px solid #d6e2e3;padding:8px 24px 8px 12px;min-height:40px}
 #home #prevChapter,#home #nextChapter{order:2;min-height:40px}
 #home #nextChapter{min-width:100px}
-#home .lead{padding:32px 0 30px;align-items:center}
+#home .lead{padding:26px 0 23px;align-items:center}
 .threeAreas{display:grid;grid-template-columns:repeat(3,1fr);padding:clamp(25px,5vh,52px) 0;gap:0}
 .threeAreas section{padding:0 clamp(19px,3.1vw,56px);border-left:1px solid var(--line)}
 .threeAreas section:first-child{padding-left:0;border:0}
@@ -313,8 +314,10 @@ footer{margin-top:24px;border-top:1px solid #d7e0dc;padding-top:16px}
 .storyFlow{font-size:.76rem;gap:6px}.storyTable th,.storyTable td{font-size:.81rem;padding:9px 4px}
 .storyTable thead th{font-size:.74rem}.wordPair>div{grid-template-columns:minmax(28px,1fr) 117px;font-size:.81rem}}
 @media(max-width:440px){.storyTable th,.storyTable td{font-size:.75rem;padding-inline:3px}
-.storyTable thead th{font-size:.68rem}#home #stepPick{font-size:.79rem}.storyFlow{gap:5px;font-size:.7rem}}
-@media(max-width:366px){#home .stepLine{flex-wrap:wrap}#home #stepPick{flex-basis:100%;max-width:100%}#home .stepInfo{display:block;font-size:.71rem}
+.storyTable thead th{font-size:.68rem}
+.keyrow{gap:6px 16px;flex-wrap:wrap}.metricRow{grid-template-columns:90px minmax(0,1fr);font-size:.81rem}
+.storyTable:has(th:nth-child(6)) th,.storyTable:has(th:nth-child(6)) td{padding-inline:2px;font-size:.68rem}#home #stepPick{font-size:.79rem}.storyFlow{gap:5px;font-size:.7rem}}
+@media(max-width:366px){#home .stepLine{flex-wrap:wrap}#home #stepPick{flex-basis:100%;max-width:100%}#home .stepInfo{display:none}
 .storyTable th,.storyTable td{font-size:.68rem;padding-inline:2px}}
 
 
@@ -382,8 +385,8 @@ footer{margin-top:24px;border-top:1px solid #d7e0dc;padding-top:16px}
 <button id="resumeStory" class="returnLink" hidden>← Back to the timeline</button>
 <div id="home" class="panel">
 <div class="opening">
-<div class="kicker">Applied AI research &nbsp; / &nbsp; 27–28 December 2026</div>
-<h1 id="storyTitle">When is it safe to close a case?</h1>
+<div class="kicker" id="storyDate">Applied AI research &nbsp; / &nbsp; 27–28 December 2026</div>
+<h1 id="storyTitle">What is the cheapest way to complete a workflow reliably?</h1>
 <p id="storyLead"></p></div>
 <div class="stepLine">
 <span class="stepInfo" id="stepInfo" aria-live="polite"></span>
@@ -393,13 +396,13 @@ footer{margin-top:24px;border-top:1px solid #d7e0dc;padding-top:16px}
 </div>
 <section id="introAreas" aria-label="The three original areas">
 <div class="threeAreas">
-<section><h2>NHS efficiency</h2><h3>Who accepted the follow-up?</h3><p>The GP sent a result. There is no record of anyone agreeing to act on it. Is it safe to close the case?</p></section>
-<section><h2>University operations</h2><h3>Has someone paid this invoice?</h3><p>The invoice matches the order. Another entry suggests payment has already gone through. Should finance check?</p></section>
-<section><h2>Scientific discovery</h2><h3>Did the simulation reproduce the result?</h3><p>The simulated period must be within 1% of the reference. Which run should the researcher trust?</p></section>
+<section><h2>NHS efficiency</h2><h3>Who owns the follow-up?</h3><p>A GP sent a test result. Before closing the case, check that the right team accepted responsibility.</p></section>
+<section><h2>University operations</h2><h3>Has this invoice already been paid?</h3><p>The invoice matches the order. Check the payment history before releasing money a second time.</p></section>
+<section><h2>Scientific discovery</h2><h3>Did the simulation reproduce the result?</h3><p>Check the settings and confirm that the simulated period falls within 1% of the reference value.</p></section>
 </div>
 <div class="questionRow"><div class="storyFlow"><span>Record</span> → <span>Evidence</span> → <span>Decision</span> → <span>Consequence</span></div>
-<h2>What is the cheapest system that can complete the whole workflow reliably?</h2>
-<p>Accept, reject, check another source or ask a person. The right choice depends on the evidence and the cost of being wrong.</p></div>
+<h2>I started by defining what counted as a completed case.</h2>
+<p>For each area, I wrote a rule for when to approve, reject, check another source or ask a person. Then I trained a specialist to make that decision from text.</p></div>
 </section>
 <div class="lead" id="studyPane" hidden>
 <section><h2 id="conclusion"></h2><p id="meaning"></p>
@@ -412,7 +415,8 @@ footer{margin-top:24px;border-top:1px solid #d7e0dc;padding-top:16px}
 <details id="detailInfo" class="storyDetail" hidden><summary id="moreTitle"></summary><p id="moreBody"></p></details>
 <details id="noteDetail" class="storyDetail" hidden><summary>See one GP decision change</summary><div id="pairNotes"></div></details>
 <details id="peerDetail" class="storyDetail" hidden><summary>What changed on GP case 102?</summary><div id="proposalList"></div>
-<p>In the control, Astra saw copies of its own draft. Replacing Fable’s answers with Sol’s saved answers recreated all 12 peer prompts exactly. No new Astra–Sol calls were made. Self-review could not change the evidence at later steps.</p><button id="peerEvidence">View evidence</button></details>
+<p>The assignment had expired. With two copies of its own draft, Astra returned the case. With Fable’s draft alongside its own, Astra correctly referred it to a person. A separate solo Astra run also got it right.</p>
+<p>Across 128 decisions, solo Astra and solo Sol both matched Fable’s drafts. Substituting either set of saved answers reproduced all 12 peer prompts exactly. Only the peer decisions determined later steps. There was no live Astra–Sol team test.</p><button id="peerEvidence">View evidence</button></details>
 <div class="l-actions"><button class="action" id="explore">Explore the experiment →</button><button id="peerAction" hidden>Inspect GP 102</button><button id="methodLink">View evidence</button></div></section>
 <section class="drawing"><div class="kicker" id="figScope"></div><h2 id="figTitle"></h2>
 <div id="leadPlot"></div><p class="caption" id="figNote"></p></section>
@@ -1458,7 +1462,19 @@ function startInstrument(){
  }).join('');
  const plotReview=()=>{
   const rows=['random','approvals'].map(k=>policy('review',k));
-  return '<div class="keyrow"><span>Random six</span><span>Closures first</span></div>'+[['False closures',p=>p.unsupported],['Sent to staff',reviewCount],['Correct decisions',p=>p.exact]].map(([s,f])=>'<div class="metricRow"><b>'+s+'</b><div>'+rows.map((p,j)=>'<div class="duoMark">'+mark(f(p),12,j?colors[1]:colors[0])+'<strong>'+f(p)+'</strong></div>').join('')+'</div></div>').join('')
+  const metrics=[
+   ['False closures',p=>p.unsupported,p=>p.paths.filter(x=>x.expected!=='A').length],
+   ['Sent to staff',reviewCount,p=>p.n],
+   ['Correct decisions',p=>p.exact,p=>p.n]
+  ];
+  const bars=metrics.map(([metric,value,base])=>{
+   const pair=rows.map((p,j)=>{
+    const n=value(p),total=base(p);
+    return '<div class="duoMark" role="img" aria-label="'+metric+', '+(j?'closures first':'random selection')+', '+n+' of '+total+'">'+mark(n,total,colors[j])+'<strong>'+n+'/'+total+'</strong></div>'
+   }).join('');
+   return '<div class="metricRow"><b>'+metric+'</b><div>'+pair+'</div></div>'
+  }).join('');
+  return '<div class="keyrow"><span>Random six</span><span>Closures first</span></div>'+bars
  };
  const plotPeer=()=>{
   const last=k=>all(k).paths.find(t=>String(t.ticket)==='102').steps.find(s=>s.stage===3);
@@ -1491,24 +1507,30 @@ function startInstrument(){
   const count=f=>rows.filter(x=>f(x[0],x[i+1])).length;
   return [name,count((a,b)=>a===b)+'/72',count((a,b)=>a!=='A'&&b==='A')+'/54',count((a,b)=>a==='A'&&b==='A')+'/18']
  }));
- const plotTeams=()=>grid(['System','GP','Rx','Uni','Sci','Total'],[['switch','Qwen → Haiku'],['sol','Sol 6.2'],['astra','Astra 6.3'],['pair','Astra + Fable'],['three','Sol + 2 peers'],['five','Sol + 4 peers']].map(([k,s])=>[s,...casesBy.map(d=>policy(d,k).exact),all(k).exact+'/48']));
- const planPlot=()=>'<ol class="methodSteps">'+['Map the decisions and the cost of an error.','Build synthetic cases and test a simple rule.','Train a specialist. Hold one workflow back.','Test model and staff reviews on whole cases.','Count staff time, failures and computing costs.'].map(t=>'<li>'+t+'</li>').join('')+'</ol>';
+ const plotTeams=()=>grid(['System','GP','Rx','Invoices','Science','Total'],[['switch','Qwen → Haiku'],['sol','Sol 6.2'],['astra','Astra 6.3'],['pair','Astra + Fable'],['three','Sol + 2 peers'],['five','Sol + 4 peers']].map(([k,s])=>[s,...casesBy.map(d=>policy(d,k).exact),all(k).exact+'/48']));
+ const planPlot=()=>'<ol class="methodSteps">'+[
+  'Map the decisions from invoice receipt to payment.',
+  'Agree which mistakes would stop the pilot.',
+  'Compare staff, a rule and a model on the same invoices.',
+  'Count duplicate approvals, missed invoices and staff time.',
+  'Compare total cost per correctly completed case.'
+ ].map(t=>'<li>'+t+'</li>').join('')+'</ol>';
  const chapters=[
-  ['Three areas','When is it safe to close a case?','I tested whether a system could finish the job reliably, and when it needed to ask a person.'],
+  ['Three areas','What is the cheapest way to complete a workflow reliably?','On 48 synthetic cases, a single model matched the best teams at a lower estimated cost. The choice of model depended on how many errors were acceptable.'],
   ['Handovers','Who actually finished the work?','The log said 220 jobs were resolved. The model finished 40.',
    'A blue tick could mean “forwarded” or “accepted”. I gave a model 240 fictional handovers. After I reworded them, it passed 180 to a simulated colleague. Only 60 required one.',
    'Recorded simulation · 240 paired jobs','Who completed each handover?',plotOffice,
    'The colleague was always right and replied instantly. Measure the work that lands on somebody else’s desk before counting savings.',
    'Recount the 240 jobs',()=>evidence('office',true)],
-  ['Qwen specialists','Did the specialists learn the rule or the wording?','The GP score fell from 192 to 64 correct decisions.',
-   'I trained one specialist per domain on 768 synthetic examples each. I kept Qwen2.5-0.5B fixed and fitted a small set of extra weights called an adapter. On the test records I changed the wording and kept the facts fixed.',
-   'Saved decisions · 48 groups of four per domain','Same facts, different words',()=>pairedPlot(EVIDENCE.specialists),
-   '“Register offline” became “archive out of reach”. The GP model switched from asking to approving. Other words changed too. The result shows sensitivity to phrasing.',
+  ['Three specialists','Would the same facts lead to the same decision?','The GP model fell from 100% to 33% correct.',
+   'I trained three Qwen specialists on 768 examples each. For each specialist I tested the same 192 cases twice, changing only the wording. All three lost accuracy. I then tested whether they could recognise the right evidence in a new process.',
+   'Recorded decisions · 48 groups of four per area','Correct decisions before and after rewriting',()=>pairedPlot(EVIDENCE.specialists),
+   'In one GP note, “register offline” became “archive out of reach”. The model approved a case it had previously referred to a person. Several phrases changed together.',
    'View evidence',()=>evidence('specialists')],
-  ['Laboratory receipts','Does collection prove a sample arrived?','The GP specialist led on accuracy but approved 121 invalid records.',
-   'Sending a referral does not prove acceptance. Likewise, a courier can collect a sample without the lab receiving it. I withheld this fourth workflow from training. The GP specialist accepted receipt S8345 as proof for sample S7965.',
-   'Hidden task · 96 groups of four','The same 384 receipts for each model',plotReceipts,
-   'Only 96 records justified approval. Unadapted Qwen never approved anything. The lab task also required matching identifiers, so language and task difficulty changed together.',
+  ['Unseen workflow','Could the specialists handle an unfamiliar process?','The top scorer approved 121 cases without valid proof.',
+   'I held laboratory receipts out of training. A courier collecting a sample does not prove the lab received it. The GP model accepted a receipt for sample S8345 when it needed evidence for S7965.',
+   'Held out of training · 96 groups of four','Decisions on the same 384 lab records',plotReceipts,
+   'Only 96 records justified approval. The GP specialist wrongly approved 121 of the other 288. The unadapted model approved nothing, including all 96 valid receipts.',
    'View evidence',()=>evidence('receipts')],
   ['Reward training','Can a penalty teach a model to be more careful?','Fewer false approvals came at a cost.',
    'I continued training each adapter using either the correct labels or a reward for a sampled action. Correct earned 10 points, unsupported approval lost 20 and other errors scored zero. Both methods had 128 updates.',
@@ -1525,36 +1547,40 @@ function startInstrument(){
    'Hidden task · 24 groups of four','Which measurements could pass?',plotOptics,
    'The Qwen models saw a locked test. The small model later used the same records. Only 24 qualified for approval. Replaying them checks reproducibility, but the test is no longer blind.',
    'Run the optics test',()=>window.startLocal('optics'),'optics'],
-  ['Selective review','Which six decisions should a second model check?','Both policies scored 12 out of 24.',
-   'Qwen assessed 24 GP handovers. Reviewing proposed closures first halved the false closures but sent three extra cases to staff. A simple rule scored 24 out of 24 with reliable fields that the models had to infer from prose.',
-   'Recorded decisions · Six reviews per policy','What changed when I targeted reviews?',plotReview,
-   'Haiku reviewed six notes per policy without seeing Qwen’s answers. We did not observe what staff checked. Change the assumed costs to see when extra review becomes worthwhile.',
+  ['Selective review','Which cases should a second model check?','Three fewer false closures. Three more referrals to staff.',
+   'Qwen assessed 24 new GP handovers. I sent six notes to Haiku, either at random or starting with proposed closures. Both approaches got 12 right, yet targeting closures halved the number closed in error.',
+   'Recorded decisions · Six reviews per approach','Same accuracy, different workload',plotReview,
+   '18 cases lacked proof for closure. Haiku reviewed six notes without seeing Qwen’s answers. A rule scored 24/24 with trusted fields the models had to infer. I did not observe staff follow-up.',
    'Price a mistake',()=>preset('budget'),'risk'],
-  ['Whole workflows','Did working together improve the result?','Five systems completed all 48 cases.',
-   'I added discharge pharmacy to the NHS work. One wrong step failed a case. In pharmacy case 403, Qwen to Haiku picked a cancelled order and missed a shortage. In GP 102, Astra with Fable corrected one decision that self-review missed. It was the only gain in 128 matched steps.',
-   'Recorded runs · 12 cases per workflow','Correct from the first step to the last',plotTeams,
-   'GP follow-up, pharmacy (Rx), university invoices and science. Teams proposed answers to the same cases. Astra alone, Sol alone and Fable’s drafts agreed on all 128 steps. The gain cannot be attributed uniquely to Fable.',
+  ['Whole workflows','Did teams complete more cases than one model?','Two solo models and three teams tied at 48 out of 48.',
+   'I added discharge pharmacy and scored every step. A wrong order, missed verification or stock error failed the case. In case 403, Qwen chose a cancelled order. Haiku then missed that all three packs were reserved.',
+   'Recorded runs · 12 cases per workflow','Cases with every required step correct',plotTeams,
+   'Rx means discharge pharmacy. Each team worked on the same cases. Astra with Fable beat self-review on one of 128 matched decisions. A separate solo Astra run also got it right, so the gain cannot be credited to Fable alone.',
    'Trace pharmacy case 403',()=>{$('workflow').value='pharmacy';panel='replay';loadGroup('sol','switch','403')},'cases'],
   ['Workflow length','How often did all 32 checks go right?','97.2% right per check. Only 41.2% right all the way.',
    'After the model comparisons I ran a separate simulation using the small GP model. In 1,000 batches with familiar wording, 4,943 of 12,000 paths made it through all 32 checks without an error.',
    'Recorded local simulation · No repairs','Paths still correct at each step',plotLong,
    'These are counts from the simulation. Later predictions follow the reference path after a mistake. Retries, correlated failures and human review could change the result.',
    'Run the 32-step experiment',()=>fullRun('gp'),'long'],
-  ['Model cost','What is the cheapest system that qualifies?','The answer depends on how many failures you can accept.',
-   'Back on the 48 complete cases, Haiku was cheapest at a target of 46. For all 48, Terra 6.1 cost about a third as much as Sol. A repeat gave Terra all 48 again. Haiku missed the same GP handover and invoice.',
-   'Saved runs · Estimated token cost for 48 cases','What did paying more buy?',plotCosts,
-   'Select a row to compare. Seven of 16 systems shown. Costs exclude staff, errors and infrastructure. Haiku and Fable are aliases priced at assumed rates. A ceiling on these cases leaves the value of extra spending on harder cases open.',
+  ['Model cost','How much did it cost to meet the target?','Haiku cost least at 46 correct. Terra cost least at 48.',
+   'With five systems tied, I tested ten more individual models on the same cases. At 48 out of 48, Terra 6.1 cost about a third as much as Sol 6.2. Paying more bought no additional correct cases in this sample.',
+   'Estimated token cost · All 48 cases','Seven of the 16 systems tested',plotCosts,
+   'Select a row to compare systems. Estimates exclude staff time, mistakes and infrastructure. Haiku and Fable use assumed rates. A perfect score here cannot establish reliability on new work.',
    'Change the reliability target',()=>team('haiku','terra61'),'price'],
-  ['Application','How would I start with a workflow owner?','Start with one authorised invoice queue.',
-   'Compare the existing process, a simple rule and a specialist working alongside staff. Keep payment decisions with finance. Measure errors and staff time before deciding whether any automation pays for itself.',
-   'Proposed approach · No client data','Choosing a system for a real process',planPlot,
-   'Select the least expensive system that meets the agreed limits. For an NHS example, open Sovereign AI to see how I would test staff time and meaningful human verification.',
+  ['Invoice pilot','How would we test the business case?','Start with one university invoice queue.',
+   'I would run a rule and a specialist alongside finance staff. Staff would keep payment authority. A system that flags every invoice might prevent duplicates while leaving the team just as busy.',
+   'Proposed pilot · No client data','What finance would measure',planPlot,
+   'Choose the lowest-cost option that meets the agreed error limits after including review time and losses. The research has yet to establish savings in a live operation.',
    'Sovereign AI →',()=>{location.hash='#sovereign-ai'},'start']
  ];
  // Public links keep the technical paper’s chapter numbers. Next follows the seven-slide brief.
  const routeOrder=[0,2,3,7,8,10,11];
  const appendix=[1,4,5,6,9];
  const briefStep=i=>routeOrder.indexOf(i);
+ const stages={
+  0:'Define success',2:'Change the wording',3:'Test a new process',
+  7:'Target costly mistakes',8:'Score the entire case',10:'Compare costs at the same target',11:'Validate with a workflow owner'
+ };
  function adjacent(delta){
   if(briefStep(current)>=0)return routeOrder[(briefStep(current)+delta+routeOrder.length)%routeOrder.length];
   return current+delta
@@ -1576,7 +1602,9 @@ function startInstrument(){
   $('storyTitle').textContent=title;
   $('storyLead').hidden=i!==0;
   $('storyLead').textContent=i?'':summary;
-  $('stepInfo').textContent=(briefStep(i)<0?'Technical research · p. '+(i+1):i===11?'Proposed first pilot':i===0?'27–28 December':i<5?'27 December':'28 December');
+  const date=i===0?'27–28 December 2026':i<5?'27 December 2026':'28 December 2026';
+  $('storyDate').textContent='Applied AI research   /   '+(i===11?'Proposed pilot':date);
+  $('stepInfo').textContent=stages[i]||'Technical research · p. '+(i+1);
   $('stepPick').value=i;
   $('prevChapter').disabled=i===0;
   $('nextChapter').textContent=i===11?'Restart ↺':'Next →';
@@ -1605,12 +1633,12 @@ function startInstrument(){
   };
   const notes={
    1:['Why check the register?','Jobs 11 and 17 showed the same message. The register held a refusal for one and a signature for the other. Checking cost 0.25 points but let the agent earn 9.75 instead of guessing. The simulator held the answer separately.'],
-   2:['What exactly did I train?','I fitted 46,080 adapter weights per domain. The model chose approve, reject, check a source or ask a person. The test changed wording in matched groups. View evidence to inspect examples from all three domains.'],
+   2:['What exactly did I train?','I kept the pretrained Qwen2.5-0.5B model fixed and fitted 46,080 additional weights per specialist using LoRA. The model chose approve, reject, check a source or ask a person. The test changed wording in matched groups. View evidence to inspect examples from all three domains.'],
    3:['Why did some receipts fail?','The GP records supplied an explicit match. The lab records required comparing two sample identifiers. The GP adapter approved 40 of 48 mismatches and correctly rejected none. I froze the models before generating the final records.'],
    4:['What did the reward change?','The reward updated only each specialist’s two adapter matrices. The supervised comparison started at the same weights and used the same data and optimiser. A delayed follow-up, a duplicate payment and a wasted experiment may need different penalties.'],
    5:['How do the models work?','Each of four attention heads combines information from the words in the record. The model combines 32 values to score four actions. Open Research library for the architecture, attention calculations and original controls.'],
    6:['Why do repeat runs agree?','The original weights and 96 observations stay fixed. The same inputs give the same predictions. In the lab, select New experiment for fresh synthetic cases, or Monte Carlo to accumulate independent batches.'],
-   10:['What does the cost cover?','I used recorded token counts at fixed rates, excluding separate review controls. The other ten solo models were tested after the original six systems. A heavily loaded laptop ruled out a fair speed comparison.']
+   10:['What does the cost cover?','I applied fixed prices to recorded token counts and excluded separate review controls. On one repeat of the same cases Terra again completed all 48. Haiku missed the same GP handover and invoice. Machine load ruled out a fair speed comparison.']
   };
   if(notes[i]){ $('moreTitle').textContent=notes[i][0];$('moreBody').textContent=notes[i][1] }
  }
