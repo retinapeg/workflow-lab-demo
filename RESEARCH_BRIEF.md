@@ -1,25 +1,26 @@
-# Workflow Lab | How much intelligence does a workflow need?
+# What is the cheapest way to complete a workflow reliably?
 
-**Research brief for independent review · 27–28 December 2026**  
-All cases are synthetic. Numbers below describe recorded runs unless marked simulation, assumption or proposal. The document stands alone. Relative evidence links resolve from the root of the full research repository. The public download contains the findings, not access rights to the private source.
+**Workflow Lab · Research brief for independent review · 27–28 December 2026**
+
+All cases are synthetic. Figures describe saved runs unless marked as assumptions, simulations or proposals. Relative links point into the full research repository, which requires separate access. Sections 1–9 explain the work without those files.
 
 ## 1. Executive summary
 
-I translated three business problems into tests of when a system can safely close a case. I trained small specialists, changed the wording without changing the facts, then tested an unfamiliar workflow. The GP specialist went from 192 correct decisions out of 192 to 64. On laboratory receipts it outscored the other models but approved 121 of 288 records without valid evidence.
+I tested when software could close a GP handover, clear an invoice or accept a replication result. I trained three specialists, changed the wording while keeping the facts fixed, then tested a workflow withheld from training. The GP specialist fell from 192 to 64 correct decisions out of 192. On unfamiliar laboratory receipts, it approved 121 of 288 cases that lacked valid proof.
 
-I then tested where to spend extra effort. Targeted review halved incorrect closures in one GP sample and increased referrals to staff. On 48 multistep cases, several individual models matched the best teams. Haiku had the lowest estimated inference cost at a target of 46 correct cases. Terra 6.1 was cheapest at 48.
+I then tested who should check the work. In one GP comparison, reviewing proposed closures first produced three wrong closures versus six with random review but sent three more cases to staff. Full hosted review cost less than either under the example assumptions.
 
-For Theory One Labs, the opportunity is to measure what can be automated, which errors matter and who does the remaining work before recommending a system. Real savings and deployment reliability remain open questions.
+On four multistep workflows, four individual models and three teams each completed all 48 cases. Terra 6.1 had the lowest estimated inference cost among them. The practical decision starts with which failures are unacceptable and how much verification staff must do. Real savings remain unmeasured.
 
 ## 2. Original business context
 
 | Area | Question translated into a test | What the proxy misses |
 |---|---|---|
 | NHS operational efficiency | After a GP forwards a result, find current acceptance by the right team. Later, check a discharge order, pharmacist verification and unreserved stock. | Clinical judgement, staffing, actual waiting times and patient outcomes. Pharmacy extends this area. |
-| University operational efficiency | Match an invoice to an order, check the balance and reconcile earlier payments or reversals. | Real ledgers, supplier disputes, fraud and approval authority. |
+| University operational efficiency | First, act on a supplied amount comparison and payment status. Later, match the order and reconcile earlier payments or reversals. | Real ledgers, supplier disputes, fraud and approval authority. |
 | Scientific research and discovery | Verify simulation settings and decide whether an oscillator period reproduced the reference within 1%. Separately, choose informative measurements. | Replication and experimental design cover only parts of discovery. The simulator supplies the physics and answer key. |
 
-I designed the comparisons and used AI assistance for implementation and analysis. The simulator stores the world state and correct action separately from the observation. For the four-action tasks, **A** means accept, **B** reject, **C** check an available source and **D** ask a person. A correct referral ends the scored task. It does not mean anybody subsequently resolved it.
+I designed the comparisons and used AI assistance for implementation and analysis. The simulator stores the world state and correct action separately from the observation. For the early four-action tasks, **A** means accept, **B** reject, **C** check an available source and **D** ask a person. A correct referral ends the scored task. It does not mean anybody subsequently resolved it.
 
 ## 3. Chronological research development
 
@@ -27,7 +28,7 @@ This is the sequence supported by [saved milestones](work/handover_rl/transfer/r
 
 | Stage | Question, method, result and consequence |
 |---|---|
-| 27 Dec · [Office handovers](work/handover_rl/results/cost2_reworded.csv) | Does “resolved” mean automated? Jobs 11 and 17 looked identical but concealed a refusal and an acceptance. Paying to check distinguished them. After rewording, a decision layer trained on frozen Qwen features finished 40/240 jobs. An instant, perfect simulated colleague resolved 180. The apparent 220 hid the staff burden. |
+| 27 Dec · [Office handovers](work/handover_rl/results/cost2_reworded.csv) | Does “resolved” mean automated? The 240 jobs used only 14 distinct opening messages. Jobs 11 and 17 looked identical but concealed a refusal and an acceptance. Paying to check distinguished them. After rewording, a decision layer trained on frozen Qwen features finished 40/240 jobs. An instant, perfect simulated colleague resolved 180. The apparent 220 hid the staff burden. |
 | 27 Dec · [Three specialists](work/handover_rl/transfer/protocol.json) | Could a model learn each rule from examples? I adapted one model per domain, rewrote the same facts and held out laboratory receipts. Good familiar scores coexisted with unsafe approvals (§§4–5). |
 | 27 Dec · [Reward training](work/handover_rl/overnight/results/decisions.csv) | Would penalising false approvals help? From each adapter, I compared 128 more supervised updates with 128 reward updates using the same data and optimiser. A sampled action earned +10 if correct, −20 for false approval, otherwise 0. Only the two adapter matrices changed. |
 | Overnight · [Trade-off](work/handover_rl/overnight/rlplan.json) | On the same 18 groups of four, original and extra supervision each scored 23/72, with 26/54 false and 10/18 valid approvals. Reward seeds 11, 29, 47 scored 24, 23, 25. False approvals fell to 13, 8, 11 but valid approvals fell to 7, 4, 7. The penalty changed behaviour more than accuracy. |
@@ -43,25 +44,31 @@ This is the sequence supported by [saved milestones](work/handover_rl/transfer/r
 | 28 Dec · [Queue splitting](dataset/relay_summary.csv) | On 24 requests phrased twice, solo Haiku and four Haiku voters both scored 48/48. Three and four workers splitting the queue scored 47 and 41. Splitting tests allocation. Voting aggregates answers. Neither requires exchanging proposals. |
 | 28 Dec · [Escalation](work/handover_rl/desk/switching/summary.csv) and [free text](work/handover_rl/desk/evidence/README.md) | A rule with clean fields solved 24/24 GP cases. Revised text rules solved 47/48 single tasks. With two decisions per message, revised rules got both right on 19/24 messages, Haiku 23 and Astra and Fable 24. Haiku’s miss disappeared in two order checks on the same messages. |
 | 28 Dec · [Complete cases](work/handover_rl/desk/sequence/paths.csv) | I compared six systems, checked whether peers changed outcomes and added ten individual models on the same 48 cases (§7). Qwen followed by Haiku got 30 final categories right but only 24 paths entirely correct. |
-| 28 Dec · [Length simulation](work/handover_rl/desk/sequence/meeting/long_reference.json) | In a later, separate simulation the tiny GP model got 373,228/384,000 familiar checks right (97.2%). Only 4,943/12,000 paths passed all 32 (41.2%). After an error, later checks followed the reference path without repair. Counts came from simulation. Using the step rate raised to the 32nd power would assume independent errors of equal probability. |
+| 28 Dec · [Length simulation](work/handover_rl/desk/sequence/meeting/long_reference.json) | In a later, separate simulation the tiny GP model got 373,228/384,000 familiar checks right (97.2%). Of 12,000 paths, 6,138 passed the first 24 checks (51.15%) and 4,943 passed all 32 (41.2%, Monte Carlo standard error 0.45 percentage points). Later checks followed the reference path even after a failure. Raising the step rate to the 32nd power would assume independent errors of equal probability. |
 
 ## 4. Specialist language models
 
-**Qwen.** I froze `mlx-community/Qwen2.5-0.5B-Instruct-4bit` and fitted a separate rank-8 LoRA adapter to the last feed-forward down projection for each domain. Each adapter trained 46,080 parameters on 768 labelled records using four-action cross-entropy, Adam and 24 passes of 16 batches. I selected minimum loss on 96 development records. Test groups and exact texts were disjoint from training and development. Templates were related.
+**Qwen.** I froze `mlx-community/Qwen2.5-0.5B-Instruct-4bit` and fitted a separate rank-8 LoRA adapter to the last feed-forward down projection for each domain. Each adapter trained 46,080 parameters on 768 labelled records using four-action cross-entropy, Adam and 24 passes of 16 batches of 48. I selected minimum loss on 96 development records. Each model selected one of four actions. No free-form explanation was scored.
 
 **From scratch.** Three independent causal transformers started at random on the same training files. Each used a training vocabulary, a 48-token window, one block, four attention heads of width eight, Adam and 24 passes with batches of 96. I used the final weights.
 
-| Correct before → after rewriting | Qwen original /192 | Tiny parameters | Tiny later /144 | Qwen same later /144 |
+| Correct before → after rewriting | Qwen original /192 | Tiny parameters | Tiny later /144 | Qwen later /144 |
 |---|---:|---:|---:|---:|
 | GP handovers | 192 → 64 | 11,744 | 140 → 47 | 127 → 106 |
 | Invoices | 192 → 92 | 11,904 | 112 → 69 | 131 → 93 |
 | Replication | 177 → 58 | 11,584 | 131 → 69 | 100 → 74 |
 
-Each original test used 48 groups of four. The later test used 36 groups of four over three seeds. Only the last two columns share records. For GP 4022, “register offline” became “archive out of reach” and D became A. Other words changed too. The GP adapter’s false approvals rose from 0 to 71 of 144 ineligible records. These tests detect sensitivity to phrasing but cannot isolate memorisation, model size or pretraining.
+**Wording.** The same Qwen adapters lost 14.6–66.7 percentage points across the six paired comparisons. Each original test had 48 groups of four. The later test had 36 groups of four across three seeds. Only the last two columns share cases. Compare within columns first. The wording sets, case mix and inference implementations differed between tests.
+
+**How familiar was familiar?** No original GP test text exactly matched training. Replacing each digit sequence with a placeholder made 116/192 match training. Also ignoring sentence order raised that to 180/192. Including development texts in the comparison gives 122 and 182 respectively. Distinct IDs kept the groups separate, while many templates recurred. Familiar accuracy cannot establish generalisation or prove memorisation.
+
+**GP errors.** In the original test, Qwen false approvals rose from 0 to 71 of 144 cases requiring another action. Of the 71 false approvals, 64 came from the “Handoff” template (64/69 ineligible) and seven from “Clinic file” (7/75). For GP 4022, “register offline” became “archive out of reach” and the decision changed from asking staff to approving. Several cues changed together. On the later test, GP Qwen fell from 88.2% to 73.6% with false approvals rising from 2 to 22 of 108. Tiny GP made none in either wording but chose “check” on 131/144 rewrites.
+
+**Invoice errors.** The later reworded set contained 36 eligible invoices and 108 requiring another action. The tiny model wrongly approved 75 of the 108, including all 72 with matching amounts but unknown payment status and three already paid. It blocked eight other unknowns with conflicting amounts. Its 75 false approvals accounted for all 75 errors. Qwen wrongly approved 4/108 (three paid, one mismatch) and got 93/144 decisions right overall. The text supplied the amount comparison and any known payment status. Independent duplicate detection from a ledger remains untested.
 
 ## 5. Hidden workflows and generalisation
 
-**Laboratory receipts.** I knew the task design. I froze the prompt and adapters before generating the final cases. No lab records informed fitting or model selection. Each group contained a valid receipt, a cancelled or mismatched receipt and two missing receipts with different source availability. Collection alone was insufficient. The GP task supplied the identifier match explicitly. The lab required comparing identifiers.
+**Laboratory receipts.** I knew the task design. I froze the prompt and adapters before generating the final cases. No lab records informed fitting or model selection. Each group contained a valid receipt, a cancelled or mismatched receipt and two missing receipts with different source availability. Collection alone was insufficient. The GP task supplied the identifier match explicitly. The lab required comparing identifiers. Domain, wording and the comparison itself changed together.
 
 **Optics.** A separate authoring process produced 24 groups of four. One task required a filter angle between 38° and 42°. Missing readings required checking the log or asking a person. Only the initial base and GP-adapted Qwen comparison used an unopened test. The tiny GP result is a later replay on the same records.
 
@@ -77,35 +84,35 @@ Each original test used 48 groups of four. The later test used 36 groups of four
 | Optics | Base Qwen | 24/96 | 0/72 | `0,3,3,18 / 0,3,3,18 / 0,5,0,19 / 0,3,0,21` |
 | Optics | GP-adapted Qwen | 30/96 | 34/72 | `11,4,6,3 / 11,4,6,3 / 11,1,12,0 / 12,3,6,3` |
 
-The GP specialist approved receipt S8345 for sample S7965. Across 48 mismatches it approved 40 and correctly rejected none. Removing the courier cue on the same cases changed its score to 233/384 and false approvals to 82/288. Base Qwen never approved a lab receipt, including all 96 valid ones.
+The GP specialist approved receipt S8345 for sample S7965. Across the eight wording templates, false approvals ranged from 2 to 31 of 36 ineligible records per template. Each template covered 12 related groups of four. Of 48 ID mismatches it approved 40 and correctly rejected none. Removing the courier cue on the same cases changed its score to 233/384 and false approvals to 82/288. Base Qwen never approved a lab receipt, including all 96 valid ones.
 
 On optics, adaptation fixed 27 base errors and broke 21 correct decisions. The tiny model chose C every time. It mapped 3,260/3,654 tokens (89.2%) to the unknown symbol without truncation. Vocabulary loss and reasoning failure cannot be separated here. Both holdouts have now been seen. New claims require fresh cases.
 
 ## 6. Escalation and model routing
 
-I tested routing again on fresh records, separate from the overnight replay. In each domain, six families of four variants gave 24 decisions. I fixed the routes from the specialist’s scores before Haiku saw a written rule and the selected texts without the specialist’s answers. Random review used a single seeded draw. The [GP comparison](work/handover_rl/desk/switching/PROTOCOL.md) was primary.
+I tested routing again on fresh records, separate from the overnight replay. In each domain, six families of four variants gave 24 decisions. I fixed the routes from the specialist’s scores before Haiku saw a written rule and the selected texts without the specialist’s answers. “Closures first” prioritised proposed approvals with the lowest maximum action probability. These scores were uncalibrated. Random review used a single seeded draw. The [GP comparison](work/handover_rl/desk/switching/PROTOCOL.md) was primary.
 
-| GP policy | Correct /24 | Wrong closures /18 | To staff /24 | Hosted calls | Estimated USD |
-|---|---:|---:|---:|---:|---:|
-| GP specialist | 10 | 8 | 4 | 0 | 0 |
-| Random six | 12 | 6 | 5 | 1 | 0.000471 |
-| Six lowest scores | 15 | 7 | 5 | 1 | 0.000393 |
-| Closures first | 12 | 3 | 8 | 1 | 0.000489 |
-| Haiku in four batches | 19 | 0 | 11 | 4 | 0.002085 |
-| Haiku in one batch | 18 | 0 | 12 | 1 | 0.001059 |
-| Rule on structured fields | 24 | 0 | 6 | 0 | 0 |
+| GP policy | Correct /24 | Wrong closures /18 | To staff /24 | Hosted calls | Est. inference USD | Example total USD |
+|---|---:|---:|---:|---:|---:|---:|
+| GP specialist | 10 | 8 | 4 | 0 | 0 | 135 |
+| Random six | 12 | 6 | 5 | 1 | 0.000471 | 110 |
+| Six lowest scores | 15 | 7 | 5 | 1 | 0.000393 | 104 |
+| Closures first | 12 | 3 | 8 | 1 | 0.000489 | 92 |
+| Haiku, four batches of six | 19 | 0 | 11 | 4 | 0.002085 | 37 |
+| Haiku, one batch of 24 | 18 | 0 | 12 | 1 | 0.001059 | 42 |
+| Rule with privileged fields | 24 | 0 | 6 | 0 | 0 | 12 |
 
-Targeting proposed closures halved false closures relative to random review at unchanged accuracy, with three more staff referrals. A [proof check](work/handover_rl/desk/switching/guard.py) blocked the remaining three by construction, raised referrals to 11 and still missed one necessary referral. The check and the rule had clean facts that the models had to infer. If reliable fields exist, benchmark the rule first.
+**What changed?** At the same six-note review budget, closures first produced three wrong closures against six in one random draw. Both scored 12/24. Staff referrals rose from five to eight. This single comparison gives no general reduction factor. A [proof check](work/handover_rl/desk/switching/guard.py) blocked all three remaining wrong closures by construction and raised referrals to 11, still missing one required referral. Both the check and rule had clean fields that models had to infer. Benchmark a rule first wherever those fields exist.
 
-Human verification was not observed. The [cost calculator](work/handover_rl/desk/sequence/meeting/economics.js) adds assumed error losses and staff time to estimated inference cost. Assume $6 per wrong return, $3 per excess referral, $4 per other unresolved error and four minutes at $0.50 per minute for every referral. Then a $12 wrong closure gives about $110 for random review versus $92 for targeted review per 24 cases. At $2 the totals are $50 and $62. These are sensitivity calculations, not valuations of harm. Require evidence checks and hard stops for serious failures even when rare.
+**Assumptions.** The [calculator](work/handover_rl/desk/sequence/meeting/economics.js) adds estimated hosted inference, four minutes at $0.50 per minute per referral and one loss per error. Here a wrong closure costs $12, a wrong return $6, an excess referral $3 and other rework $4. Totals cover 24 cases and are rounded to the nearest dollar. Local compute, obtaining reliable fields and implementation are excluded. At $2 per wrong closure, random and targeted totals reverse to $50 and $62. Checking all 24 with Haiku cost less in both examples, with more referrals. Staff performance and actual losses were unmeasured. A sign-off alone cannot show whether a reviewer checked the evidence.
 
 ## 7. Frontier model comparisons
 
-**Recorded OpenCode runs, 28 December.** The same four workflows were tested in batches. Each system encountered 12 GP follow-ups, 12 discharge prescriptions, 12 invoices and 12 replication tasks. A fresh context at each stage received the actual prior choice. Select the correct record, check it, then stop or retrieve and cite the right evidence. Software enforced unavailable-register stops. Every required step had to pass. A later right answer could not repair a wrong record.
+**Recorded OpenCode runs, 28 December.** Each system faced four batches of 12 cases, one per workflow. At each stage a new context received the actual previous choice. Select the record, check a new message, then stop or retrieve and cite the evidence. Software enforced unavailable-register stops. Sixteen reference paths ended at step two and 32 continued to step three. All required decisions had to pass. Seventeen correct paths ended in referral to staff.
 
-In pharmacy case 403, all three packs were reserved. The local switch selected cancelled order 67932 instead of 69732 and missed the referral. The switch used the unadapted Qwen base at intake and Haiku downstream for all cases, unlike the selective GP policy.
+**Where the hybrid failed.** The unadapted Qwen base selected option A on all 48 intakes, correct on 25. Haiku took every subsequent step. In pharmacy case 403, Qwen selected cancelled order 67932 instead of 69732. The process returned it before checking stock. All three packs on the correct record were reserved, requiring referral. Of the hybrid’s 24 failed cases, 23 first failed at intake. This fixed handoff tells us little about selective escalation or trained specialists.
 
-The first six systems were the switch, solo Astra, solo Sol 6.2, Astra with Fable, and two Sol-led teams. The extension added ten solo routes on the same cases. Columns give complete cases in **GP / pharmacy / invoices / science** order, each out of 12. Calls are hosted invocations. USD covers the 48 first-run cases at frozen token prices.
+**Comparison.** The original six were the hybrid, solo Astra, solo Sol 6.2, Astra with Fable and two Sol-led teams. A follow-up added ten solo routes after the initial results were known. Cells show exact paths in **GP / pharmacy / invoices / science** order, each out of 12. Calls count hosted invocations. Prices estimate the first 48-case run at frozen study rates.
 
 | Route or team | By workflow | Exact /48 | Success | Calls | Est. USD |
 |---|---|---:|---:|---:|---:|
@@ -126,17 +133,23 @@ The first six systems were the switch, solo Astra, solo Sol 6.2, Astra with Fabl
 | `claude-agent/claude-opus-4-6` | 12 / 11 / 12 / 10 | 45 | 93.8% | 12 | 0.76693 |
 | Astra 6.3 + Fable | 12 / 12 / 12 / 12 | 48 | 100.0% | 36 | 0.88266 |
 
-**Selection.** At a 46-case target Haiku cost least. At 47 or 48 Terra cost least. On one repeat each, Terra again completed all 48 and Haiku missed GP 108 and invoice 212 again. This tests repeatability on known cases. There is no measured gain above Terra on this benchmark, and no general intelligence threshold follows.
+**Selection.** Seven of 15 fully hosted systems scored 48/48, comprising four solos and three teams. The hybrid is separate. Under the assumed rates Haiku was cheapest at a target of at least 46 correct cases. At 47 or 48 Terra was cheapest. On one repeat each, Terra again completed all 48 and Haiku again missed GP 108 and invoice 212. These were known cases. No general intelligence or cost threshold follows.
 
-**Same-problem collaboration.** Team members drafted the same active cases independently. A new lead call saw all drafts. The matched self-review saw repeated copies of the lead’s own draft in the same slots. Only the peer path advanced. These controls compare decisions conditional on reached states, not two independently unfolding workflows.
+**Output validity.** Six of Luna 5.6’s ten failures were invalid source codes in a single science batch. All six action letters matched the key. For example, case 303 returned A20 when A3 was required. Reporting 38/48 as a pure measure of reasoning would conflate evidence citation and decision quality.
 
-- Astra with Fable gained one correct decision over self-review and lost none across 128 matched decisions. In GP 102, step 3, the old assignment had expired. Astra’s draft and self-review chose B2 (return), peer review correctly chose C2 (refer). Self and peer prompts were identical in 11 of 12 batches.
-- Separate solo Astra and Sol answers matched Fable’s proposals on all 128 decisions. Substituting either set for Fable recreated all 12 peer prompts exactly offline. No fresh Astra–Sol team ran. A repeat attempt, additional inference and a complementary peer contribution remain hard to distinguish.
+**Same-problem collaboration.** Team members drafted the same active cases independently. A new lead call saw all drafts. The matched self-review saw repeated copies of the lead’s own draft in the same slots. Only the peer path advanced. This controls the review stage on the same reached cases. Generating peer drafts took additional calls and self-review never ran its own full trajectory.
+
+- Astra with Fable gained one correct decision over self-review and lost none across 128 matched decisions. In GP 102, step 3, the old assignment had expired and the new offer depended on desk approval. Astra’s draft and self-review chose B2 (return). Fable and the peer review correctly chose C2 (refer). Self and peer prompts were identical in 11 of 12 batches.
+- Separate solo Astra and Sol 6.2 answers matched Fable’s proposals on all 128 decisions, including GP 102. Substituting either set for Fable recreated all 12 peer prompts exactly offline. No fresh Astra–Sol team ran. This single correction cannot establish a distinct contribution from Fable or an advantage over another Astra attempt.
 - The three- and five-model groups disagreed on 14 and 15 steps respectively but had no opportunities where the lead was wrong and a peer right. Both recorded zero gains and zero losses.
 
-**Accounting.** Sum `((uncached + 1.25 × cache writes) × input rate + cache reads × read rate + (output + reasoning) × output rate) / 1,000,000` over calls. Rates are USD per million tokens. The [pricing code](work/handover_rl/desk/acquisition/teams/costs.py) maps unversioned Haiku, Fable and Sonnet to assumed 5.5, 5.2 and 5.6 rates. Their actual revisions are unverified. The named Sonnet 5 and dated Haiku 4.5 are distinct routes. Reported incremental charges were zero. Estimates exclude the 36 separate self-review calls, an initial timeout of unknown usage, subscriptions, local compute, operations and mistakes.
+**Accounting.** Sum `((uncached + 1.25 × cache writes) × input rate + cache reads × read rate + (output + reasoning) × output rate) / 1,000,000` over calls. Rates are USD per million tokens. The [pricing code](work/handover_rl/desk/acquisition/teams/costs.py) maps unversioned Haiku, Fable and Sonnet to assumed 5.5, 5.2 and 5.6 rates. Their actual revisions are unverified. The named Sonnet 5 and dated Haiku 4.5 are separate routes. These frozen rates do not establish current prices. Reported incremental charges were zero. Estimates exclude the 36 separate self-review calls, an initial timeout of unknown usage, subscriptions, local compute, operations and mistakes.
 
-## 8. Commercial implications for Theory One Labs
+**Price sensitivity.** Repricing the recorded Haiku alias tokens at the study’s Haiku 4.5 rates raises its estimate from $0.012070 to $0.120699, above Terra. The separate, dated Haiku 4.5 run scored 31/48 at an estimated $0.24281. The same first GP prompt had 1,548 counted input tokens for Terra and 2,541 for Sol 6.2. With Sol’s counts held fixed, Terra’s assumed rates give $0.035928 for 48 cases, exactly half Sol’s $0.071856. Token accounting as well as unit prices affected the observed gap.
+
+## 8. Commercial implications
+
+Across all 16 systems the spread between the highest and lowest estimated inference bills was about $0.0183 per case, equivalent to 2.2 seconds at an assumed $0.50 per staff minute. These systems differed in quality. An extra check or one serious mistake could outweigh that difference. No labour savings were measured.
 
 1. **Capture a process with permission.** Record the evidence visible at each decision, what later proved true, the action, who resolved exceptions and how long it took. Obtain rights and remove identifiers before reuse.
 2. **Build a reusable evaluation set.** Generate counterfactual cases from those states, score them independently and keep organisations, writers and time periods separate. Verified exceptions and recoveries could become valuable proprietary training data.
@@ -146,24 +159,24 @@ The first six systems were the switch, solo Astra, solo Sol 6.2, Astra with Fabl
 ## 9. Limitations and unanswered questions
 
 - Related variants, paired rewrites, reused seeds and shared prompts create dependence. Use paired differences and resample whole families or independent batches where available. Four workflows with one initial batch each cannot support a stable ranking. No timing error bars or speed claims are justified under the observed machine load.
-- Balanced synthetic labels do not estimate real prevalence. Only one multistep case tested a serious shortage. Observing 48/48 supplies no guarantee of zero risk. Several systems hit the ceiling.
-- Held-out templates can share cues with training. Prior knowledge in pretrained models is unknown. Exposed holdouts, post hoc glossaries and repeat runs must not count as new blind tests.
-- Provider wrappers, batching, caching, model revisions and inference budgets differed. More workers cost more calls. Prompt substitution tests input equivalence, not what a newly sampled model would do. A referral count cannot measure staff diligence, delays or reputational damage.
+- Balanced synthetic labels do not estimate real prevalence. Only one multistep case tested a serious shortage. For a prespecified system on 48 independent, identically distributed Bernoulli trials, 48 successes would give a one-sided 95% exact lower bound of 0.05^(1/48) ≈ 94%. That illustration is **not a valid reliability bound here**. Cases shared four prompts at intake and later batch contexts, systems were compared on the same fixtures and several hit the ceiling.
+- Held-out templates can share cues with training. The lab has only eight wording templates. Intervals treating 384 records as independent would understate dependence. Resampling receipt groups would still condition on this limited set of phrasings. Prior knowledge in pretrained models is unknown. Exposed holdouts, post hoc glossaries and repeat runs must not count as new blind tests.
+- Provider wrappers, batching, caching, model revisions and inference budgets differed. More workers cost more calls. Prompt substitution tests input equivalence. It cannot predict a fresh model response. A referral count cannot measure staff diligence, delays or reputational damage.
 
 ## 10. Reproducibility and evidence map
 
-Use the [interactive lab](https://retinapeg.github.io/workflow-lab-demo/) for public replays, individual decisions and local inference. In the full repository, paths below are relative to its root. Under [work/handover_rl/](work/handover_rl/) the prefix **desk/** contains the later experiments. The [presentation and speaker notes](work/handover_rl/desk/sequence/meeting/Workflow-Lab.pptx) follow §§2, 4, 5, 6, 7 and 11. Preserve originals and use saved records before considering fresh inference.
+Use the [interactive lab](https://retinapeg.github.io/workflow-lab-demo/) for public replays, individual decisions and local inference. In the full repository, paths below are relative to its root. Under [work/handover_rl/](work/handover_rl/) the prefix **desk/** contains the later experiments. The [presentation and speaker notes](work/handover_rl/desk/sequence/meeting/Workflow-Lab.pptx) follow §§2, 4, 5, 6, 7 and 11. See also the [executive PDF](work/handover_rl/desk/sequence/meeting/Research.pdf) and [technical supplement](work/handover_rl/desk/sequence/meeting/Technical-Research.pdf). Preserve originals and use saved records before considering fresh inference.
 
 | Claim | Inputs, code and observations |
 |---|---|
 | Office jobs | [Simulator](work/handover_rl/environment.py), [learning](work/handover_rl/lab.py), [familiar](work/handover_rl/results/cost2_same.csv) and reworded file in §3. |
-| Qwen and receipts | [Generator](work/handover_rl/transfer/data.py), [splits](work/handover_rl/transfer/data/), [fitting](work/handover_rl/transfer/train.py), [receipt generator](work/handover_rl/transfer/bonus.py), [freeze](work/handover_rl/transfer/results/frozen.json), [decisions](work/handover_rl/transfer/results/decisions.csv). Filter task and split, cross-tab truth against each model. |
+| Qwen and receipts | [Generator](work/handover_rl/transfer/data.py), [splits](work/handover_rl/transfer/data/), [fitting](work/handover_rl/transfer/train.py), [receipt generator](work/handover_rl/transfer/bonus.py), [freeze](work/handover_rl/transfer/results/frozen.json), [decisions](work/handover_rl/transfer/results/decisions.csv). Filter task and split, cross-tab truth against each model. Group shifts by [GP templates](work/handover_rl/transfer/gp.py) and lab bonus cases by the eight pickup phrases. For overlap compare gp_test against gp_train, then add gp_dev. Replace every digit run by #, then sort clauses split on full stops for the order-insensitive comparison. |
 | Reward and overnight | [Optimisation](work/handover_rl/phase2/rl.py), [extension](work/handover_rl/overnight/extend.py), [metrics](work/handover_rl/overnight/results/metrics.csv), [routing](work/handover_rl/overnight/routing.py), [discovery](work/handover_rl/overnight/discovery.py). |
-| Tiny and matched models | [Training](work/handover_rl/desk/three/core/train.py), [weights](work/handover_rl/desk/three/core/weights.json), [test cases](work/handover_rl/desk/three/evaluation-sets.json), [tiny](work/handover_rl/desk/three/small.json), [Qwen](work/handover_rl/desk/three/qwen-run.json). Match domain, group, record and wording. |
+| Tiny and matched models | [Training](work/handover_rl/desk/three/core/train.py), [weights](work/handover_rl/desk/three/core/weights.json), [test cases](work/handover_rl/desk/three/evaluation-sets.json), [tiny](work/handover_rl/desk/three/small.json), [Qwen](work/handover_rl/desk/three/qwen-run.json). Join predictions to the test cases by array position before pairing fresh and rewritten rows by domain, seed and ID. Inspect [invoice logic](work/handover_rl/desk/three/sets/sets.js) for mismatches with unknown payment status. |
 | Optics | [Protocol](work/handover_rl/heldout/protocol.json), [observations](work/handover_rl/heldout/observations.json), [key](work/handover_rl/heldout/key.json), [locked predictions](work/handover_rl/heldout/first_predictions.json), [later comparison](work/handover_rl/desk/three/gp-optics.json). Join by observation ID. |
 | Pharmacy, split work and free text | [Forecast](work/handover_rl/desk/acquisition/demand/README.md), [missing-field traces](work/handover_rl/desk/acquisition/demand/ablation/traces.csv), [relay rows](dataset/relay_actions.csv), [single tasks](work/handover_rl/desk/evidence/decisions.csv), [paired tasks](work/handover_rl/desk/evidence/bundle_decisions.csv). |
 | Escalation | [Frozen routes](work/handover_rl/desk/switching/routes.json), [decisions](work/handover_rl/desk/switching/decisions.csv), [summary](work/handover_rl/desk/switching/summary.csv). Use GP action columns before the proof check. |
-| Full paths and prices | [Protocol](work/handover_rl/desk/sequence/protocol.md), [scorer](work/handover_rl/desk/sequence/workflow_seq.py), [raw replies](work/handover_rl/desk/sequence/observed/), [trials](work/handover_rl/desk/sequence/trials.csv), [usage](work/handover_rl/desk/sequence/usage.csv), [cost study](work/handover_rl/desk/sequence/cost_study/Plan.md), [paths](work/handover_rl/desk/sequence/cost_study/paths.csv), [calls](work/handover_rl/desk/sequence/cost_study/calls.csv), [totals](work/handover_rl/desk/sequence/cost_study/totals.csv). Deduplicate the two reused solo controls. |
+| Full paths and prices | [Protocol](work/handover_rl/desk/sequence/protocol.md), [scorer](work/handover_rl/desk/sequence/workflow_seq.py), [raw replies](work/handover_rl/desk/sequence/observed/), [trials](work/handover_rl/desk/sequence/trials.csv), [usage](work/handover_rl/desk/sequence/usage.csv), [cost study](work/handover_rl/desk/sequence/cost_study/Plan.md), [paths](work/handover_rl/desk/sequence/cost_study/paths.csv), [calls](work/handover_rl/desk/sequence/cost_study/calls.csv), [totals](work/handover_rl/desk/sequence/cost_study/totals.csv). Deduplicate the two reused solo controls. See [summary](work/handover_rl/desk/sequence/stats.csv), [GP 102](work/handover_rl/desk/sequence/practice.json), [pharmacy](work/handover_rl/desk/sequence/pharmacy.py) and [invalid codes](work/handover_rl/desk/sequence/cost_study/sweep/science-luna56-3-draft.json). |
 | Peer effect | [Stage decisions](work/handover_rl/desk/sequence/stage-decisions.csv), [matched controls](work/handover_rl/desk/sequence/controls.csv), [prompt hashes](work/handover_rl/desk/sequence/review-prompts.csv), [reconstruction](work/handover_rl/desk/sequence/frontier.py). Count peer-only wins minus self-only wins, matched by workflow, ticket and step. |
 | Long simulation | [Worker](work/handover_rl/desk/sequence/meeting/local_worker.js) and §3 reference. GP, familiar wording, seed 1454760028, 50% missing at opening, no review, 1,000 batches × 12 paths × 32 decisions. Use batch means for Monte Carlo uncertainty. |
 
@@ -171,7 +184,7 @@ Use the [interactive lab](https://retinapeg.github.io/workflow-lab-demo/) for pu
 
 ## 11. Suggested next research steps (proposals)
 
-- **First commercial pilot.** Take one authorised university invoice queue. Agree unacceptable outcomes with finance. Compare the current process, a rule and a specialist in parallel on unseen records. Keep payment authority with staff. Count duplicate releases, missed invoices, minutes on both sides, delays and total cost per correct case. Stop on a serious false clearance.
+- **First commercial pilot.** Start with one authorised university invoice queue where ledger entries can independently confirm outcomes. Agree unacceptable outcomes with finance. Compare the current process, a rule and a specialist in parallel on unseen records. Keep payment authority with staff and log which evidence reviewers actually check. Count duplicate releases, missed invoices, minutes on both sides, delays and total cost per correct case. Stop on a serious false clearance.
 - **Transfer and collaboration.** Hold out a second organisation. Vary vocabulary and identifier matching separately. Use fresh difficult cases, freeze initial drafts and compare a solo retry, self-review and peer review with matched budgets and independent full trajectories.
 - **Sovereign AI.** In an NHS-controlled environment, compare a local model with current GP and pharmacy confirmation procedures. Test reviewers with and without suggestions, log evidence checks and stop on one serious false closure. No approval, funding or deployment is claimed.
 
