@@ -1,6 +1,8 @@
 # What is the cheapest way to complete a workflow reliably?
 
-**Research brief · Four workflows · 48 synthetic cases · 16 systems**
+**Research brief · For technical reviewers, researchers and their AI assistants · 29 December 2026**
+
+**Four-workflow comparison · 48 synthetic cases · 16 systems**
 
 I tested single models, model teams and a two-model handover on the same 12 cases per workflow. Each system chose between two records. Later steps used its choice, even when it picked the wrong one.
 
@@ -11,7 +13,7 @@ I tested single models, model teams and a two-model handover on the same 12 case
 | **Scientific replication** | Identify the requested simulation run. | Reject the run if its recorded settings breach a requirement. | Check the latest archived result against the stated tolerance. Report a pass, failure or need for review. |
 | **NHS discharge pharmacy** | Find the current take-home prescription. | Return it to pharmacy if pharmacist verification is outstanding or withdrawn. | Count unreserved packs of the right type and verify the final sign-off. Flag readiness, delay or urgent review. |
 
-**Why the first step mattered.** In pharmacy case 403, unadapted Qwen chose a cancelled prescription. Haiku returned it before checking stock. The current prescription needed two packs. All three on the shelf were reserved, so the right action was urgent human review.
+**Why the first step mattered.** Unadapted Qwen chose the first option on all 48 intakes. In pharmacy case 403 that was a cancelled prescription. Haiku returned it before checking stock. The current order needed two packs and all three were reserved. Its high-impact flag turned a shortage into an urgent referral. A routine shortage would mean delay.
 
 **What counted as a pass.** Every required decision had to be correct, including the source cited at step 3. Of 48 cases, eight had a clear reason to stop at step 2 and software referred eight more to staff when a register was unavailable. The other 32 required all three steps. A perfect run covered **128 decisions**.
 
@@ -25,9 +27,9 @@ I tested single models, model teams and a two-model handover on the same 12 case
 
 I investigated where AI could reduce work in NHS operations, university administration and scientific research. In each area I asked what evidence a system needed to finish a task safely and when it should ask a person.
 
-I trained three specialist adapters on Qwen and three small transformers from scratch. All six lost accuracy when the same facts were reworded. In a separate test of 16 systems, Terra 6.1 was the cheapest to score 48/48 at the assumed token prices. That score included 17 referrals to staff. We did not measure subsequent resolution.
+I trained three specialist adapters on Qwen and three small transformers from scratch. All six lost accuracy when the same facts were reworded. In a separate test of 16 systems, Terra 6.1 was the cheapest to score 48/48 at the assumed token prices. Models chose nine referrals and software forced eight. Staff outcomes were unmeasured.
 
-I recommend collecting live data from one university invoice queue. Finance would retain payment authority while a rule and a specialist independently check the same invoices. Theory One could then judge whether better records, more computation or human review would reduce the total cost of resolving a case.
+I propose a paid pilot on one university invoice queue. Compare existing duplicate checks, a rule, the specialist and an authorised hosted model on the same invoices. Finance keeps payment authority. Measure the cost of finding reliable evidence and resolving each case.
 
 ### 2. Key deliverables
 
@@ -38,11 +40,11 @@ I recommend collecting live data from one university invoice queue. Finance woul
 
 ### 3. Principal findings
 
-- **Wording changed decisions.** The GP specialist fell from 192/192 to 64/192 correct when the same facts were rephrased. Test on unfamiliar staff language before allowing automatic closure. [E02–E03](#phase-1-proof-of-completion)
-- **Identity checks still failed.** Removing a courier sentence cut the GP specialist’s false approvals from 121 to 82 of 288 ineligible lab records. Yet it approved 43 of 48 receipts bearing the wrong sample ID, up from 40. Verify identifiers separately. [E04–E05](#phase-1-proof-of-completion)
+- **Wording changed decisions.** The GP specialist fell from 192/192 to 64/192 correct when the same facts were rephrased. On a second test it fell from 127 to 106 of 144. Test on unfamiliar staff language. [E02–E03](#phase-1-proof-of-completion)
+- **Identity checks still failed.** Removing a courier sentence cut the GP specialist’s false approvals from 121 to 82 of 288 ineligible lab records. Wrong-ID approvals persisted at 40 then 43 of 48, with four new errors and one correction. Verify identifiers separately. [E04–E05](#phase-1-proof-of-completion)
 - **Equal accuracy hid different risks.** Two review policies each scored 12/24. Prioritising proposed closures left three wrong closures versus six in one random draw, but sent eight cases to staff versus five. Price both outcomes. [E20](#a4-review-policies)
-- **Seven systems reached the ceiling.** Four single models and three teams scored 48/48. Terra 6.1 had the lowest estimated first-run token cost among them at USD 0.02399 for the batch. Harder cases are needed to justify extra spending. [E24–E26](#a5-complete-workflows-and-costs)
-- **Small errors accumulated.** In a separate simulation without recovery, the tiny GP model passed 97.2% of checks. Only 41.2% of 12,000 paths passed all 32. Measure complete jobs and recovery. [E27](#phase-4-review-and-whole-workflows)
+- **Seven systems reached the ceiling.** Four single models and three teams scored 48/48. Terra 6.1 had the lowest estimated first-run token cost among them at USD 0.02399 for all 48 cases. Harder cases are needed to justify extra spending. [E24–E26](#a5-complete-workflows-and-costs)
+- **Small errors accumulated.** In a separate simulation without recovery, the tiny GP model passed 97.2% of checks. Of 12,000 paths per domain, 4,943 GP paths (41.2%) and 108 invoice paths (0.9%) passed all 32 checks with familiar wording. Measure complete jobs and recovery. [E27](#phase-4-review-and-whole-workflows)
 
 ### Optional prompt for an AI assistant
 
@@ -50,7 +52,7 @@ Copy the text below if you would like an independent review.
 
 > Act as an independent senior strategy consultant and technical due diligence analyst.
 >
-> Review the attached research and provide a concise executive briefing covering the principal deliverables, quantitative findings, commercial implications, actionable recommendations, risks and proposed next steps for Theory One Labs.
+> Review the attached research and provide a concise executive briefing covering the principal deliverables, quantitative findings, commercial implications, actionable recommendations, risks and proposed next steps for a workflow automation business.
 >
 > Begin with three short paragraphs followed by prioritised bullet points. Generate relevant charts from the embedded data where useful.
 >
@@ -62,21 +64,26 @@ Copy the text below if you would like an independent review.
 >
 > Assume the reader is a busy, technically informed founder.
 
-### 4. Strategic implications for Theory One
+### 4. Strategic implications for a workflow automation business
 
 | Decision | What the evidence suggests |
 |---|---|
 | Which data to acquire | Favour records that link what staff knew at decision time to independently verified outcomes. Check reuse rights and the coverage of exceptions before buying historical data. |
-| What to automate | Use rules where reliable fields settle the question. In the Qwen-to-Haiku test, 23 of 24 failed paths first went wrong at record selection. Verify the record before handing it to another model. |
+| What to automate | Use rules where reliable fields settle the question. Unadapted Qwen always picked the first option. In its handover to Haiku, 23 of 24 failed paths first went wrong at intake. Verify the record before handing it to another model. |
 | Which model to buy | Set a minimum reliability level and limits on serious errors. Compare qualifying systems on total cost per correctly resolved case, including referrals, delays and rework. |
 | When to invest in infrastructure | Measure actual volume, peak demand, latency and staff time. The token estimates alone cannot justify dedicated hardware or additional agents. |
 | What to build internally | Maintain a versioned set of verified failures, corrections and recoveries. With permission, it could support specialist training and independent evaluation of new agents. Its value across clients remains untested. |
 
 ### 5. Recommended actions
 
-1. **Agree a limited pilot with finance.** Select one invoice queue and run alongside staff without releasing payments. Define unacceptable errors in advance. Stop on the first serious false clearance.
+**Why invoices first?** The earlier demand plan prioritised GP follow-up. I now propose invoices because finance can reconcile decisions against later payments, reversals and supplier statements. Access and willingness to pay remain untested. No synthetic result ranks the four commercial opportunities.
+
+- **Reworded invoices (E11).** The Qwen specialist wrongly approved 4 of 108 ineligible invoices, three marked paid and one with an amount mismatch. It withheld approval on 16 of 36 valid invoices.
+- **Separate invoice test (E20–E21).** On 24 fresh cases, the specialist got 10 right and referred 16 when six needed review. A rule with clean fields got 24 right. Haiku got 24 in four batches of six and 21 in one batch. None retrieved a real ledger entry. [Controls and costs](#a4-review-policies)
+
+1. **Agree a shadow pilot with finance.** Keep recommendations separate from payment decisions. Define serious errors in advance. Review every false clearance. A serious one blocks progression beyond shadow testing. Zero observed errors alone cannot authorise release.
 2. **Record each decision through to resolution.** With permission, capture the source, time, evidence available, action, exception, correction, reviewer checks, minutes spent and final ledger outcome. Remove identifiers before reuse.
-3. **Compare the current process, a rule and a specialist.** Use the same unseen invoices. Count duplicate releases, missed invoices, delays and rework. Include the cost of obtaining trusted fields and resolving referrals.
+3. **Compare existing staff and duplicate controls, a rule, Qwen and an authorised hosted model.** Use the same unseen invoices. Count proposed duplicate approvals, missed invoices, delays and rework. Include the cost of obtaining trusted fields and resolving referrals.
 4. **Fund the next test according to the failure.** For missing evidence, test a lookup. For overlooked evidence, test clearer wording or specialist training. Compare a second attempt with peer review at matched budgets on the remaining hard cases. Test transfer at a second organisation before expanding.
 
 **How much state is enough?** In E01, office jobs 11 and 17 shared a forwarding message. A register distinguished refusal from acceptance. If two cases look identical to the system but require different actions, a decision-relevant fact is missing or the labels need checking.
@@ -85,7 +92,7 @@ Copy the text below if you would like an independent review.
 - **Look for counterexamples.** Pair similar cases with different outcomes. Ask a second reviewer to replay unseen cases using only the recorded evidence. Check disagreements against an independent source and the final ledger. Distinguish missing evidence from evidence the reviewer overlooked.
 - **Define a stopping rule.** Block release on absent, stale or conflicting proof. Name the person who must resolve it. Count cases with sufficient evidence, unresolved discrepancies, unrecorded interventions and time to repair. Repeat after process changes. Finite observations cannot establish complete knowledge of an organisation.
 
-**Capital allocation · live data first.** I recommend observing one invoice queue with a paying finance partner before buying historical records. The study did not directly compare the two data sources. In pharmacy case 403, the selected record determined which evidence the next model saw. A final status alone could hide why that happened or who fixed it.
+**Capital allocation · planning judgement.** Start with a paying finance partner to test demand and observe how staff handle exceptions. The study did not compare live and historical data. The options and costs below are proposals.
 
 <details>
 <summary>How to allocate USD 100,000 · options, trade-offs and conditions for changing course</summary>
@@ -167,7 +174,7 @@ I designed the comparisons and used AI assistance for implementation and analysi
 
 The [saved milestones](work/handover_rl/transfer/results/timeline.json), protocols and results establish four phases. Some studies overlapped. Each **Next** bullet explains the logical link to the next question. The IDs preserve the original order within each phase.
 
-In the four-workflow test, 17 of the 48 correct paths ended in referral to staff. The score credits the decision to stop. It cannot tell us whether anyone resolved the case.
+In a perfect run, models chose nine referrals and software forced eight when a register was unavailable. The other 31 cases comprised 18 returns or delays and 13 ready for staff checks. Scoring ended at routing. None of the 48 was followed to resolution.
 
 **Reading the evidence** · Recorded counts describe synthetic cases. Simulations use specified assumptions. Reanalyses and price estimates use existing records. Proposals have no measured outcome. Rewording a case or scoring it again does not create an independent observation.
 
@@ -185,7 +192,7 @@ A system can report a job as complete after handing it to someone else. I starte
 
 - **Question** How much work did the model finish without help?
 - **Method** A decision layer on fixed Qwen features handled the same 240 jobs in two wordings, with 14 distinct opening messages per wording.
-- **Result** Unaided completions fell from 180 to 40. A simulated colleague handled 180 of the 220 jobs resolved after rewriting.
+- **Result** Unaided completions fell from 180 to 40. A simulated colleague’s contribution rose from 60 to 180, accounting for 180 of 220 resolutions after rewriting.
 - **Interpretation** Help was instant and always correct. In the original wording, jobs 11 and 17 looked identical until a register check revealed refusal versus acceptance. After the rewrite, the model referred both jobs.
 - **Next** Could a specialist recognise proof without handing so much work to someone else?
 
@@ -299,10 +306,10 @@ I trained much smaller models and tested what they could read. The next studies 
 
 #### E13 · The glossary
 
-- **Question** Would a glossary work for independent writers?
-- **Method** I tested the same tiny models on original and mapped text in 100 template batches of 144. Three writers also described five groups of four situations, giving 60 new descriptions.
-- **Result** Template scores rose from 6,268 to 13,784/14,400. Writer scores stayed at 28/60. In separate controls, punctuation and case cleanup left scores at 1,877/4,320.
-- **Interpretation** The template improvement did not carry over to these writers.
+- **Question** Would a glossary help on text written independently by AI models?
+- **Method** I tested the same tiny models on original and mapped text in 100 template batches of 144. Three AI writers (Opus, Astra and Fable) also described five groups of four situations, giving 60 new descriptions.
+- **Result** Template scores rose from 6,268 to 13,784/14,400. Scores on the AI-written examples stayed at 28/60. In separate controls, punctuation and case cleanup left scores at 1,877/4,320.
+- **Interpretation** The template improvement did not carry over to these AI writers. Human staff language remains untested.
 - **Next** Could a verification step catch mistakes that rewriting missed?
 
 #### E14 · Selecting approvals for verification
@@ -379,8 +386,8 @@ I separated exchanging proposals, dividing work and voting. I then compared rule
 #### E19b · Voting on discharge requests
 
 - **Question** How did voting compare with allocating separate requests?
-- **Method** I compared Haiku alone, disjoint assignments and votes on 24 discharge requests phrased twice, with six priority requests per wording. Workers exchanged no proposals.
-- **Result** Haiku alone and four voters each scored 48/48. Three and four split workers scored 47/48 and 41/48 respectively. Each split missed one of 12 priority presentations.
+- **Method** I compared Haiku and Astra individually, disjoint assignments and votes on 24 discharge requests phrased twice, with six priority requests per wording. Workers exchanged no proposals.
+- **Result** Haiku alone and four voters each scored 48/48. Solo Astra scored 24/48 because one invalid reply lost a whole batch of 24. This was a separate test from E24. Three and four split workers scored 47/48 and 41/48 respectively. Each split missed one of 12 priority presentations.
 - **Interpretation** One missed priority request could outweigh several ordinary errors.
 - **Next** Where should limited reviews go?
 
@@ -392,8 +399,8 @@ I separated exchanging proposals, dividing work and voting. I then compared rule
 #### E20 · Selecting cases for GP review
 
 - **Question** Could six reviews prevent unsafe closures?
-- **Method** I used six fresh groups of four GP cases. Haiku saw six random notes or the six lowest-scoring proposed closures, without Qwen’s answers. I also tested full review.
-- **Result** Both selective policies scored 12/24. Wrong closures fell from 6 to 3 of 18 while staff referrals rose from 5 to 8. Full review in four batches of six scored 19/24 with zero wrong closures and 11 referrals.
+- **Method** I used six fresh groups of four GP cases. Haiku saw six random notes or the six lowest-scoring proposed closures, without Qwen’s answers. I also tested full review and compared the approaches on separate invoice and replication sets.
+- **Result** Both selective policies scored 12/24. Wrong closures fell from 6 to 3 of 18 while staff referrals rose from 5 to 8. Full GP review in four batches of six scored 19/24 with zero wrong closures and 11 referrals. On invoices the specialist scored 10/24 and Haiku scored 24/24 in four batches or 21/24 in one.
 - **Interpretation** Each selection ran once. Full review cost less than those two policies under the [illustrative assumptions](#a4-review-policies).
 - **Next** Would a rule suffice if the facts were already available?
 
@@ -408,7 +415,7 @@ I separated exchanging proposals, dividing work and voting. I then compared rule
 #### E22 · Contradictory records
 
 - **Question** Who could resolve conflicting entries and cite the right source?
-- **Method** I tested two versions of 24 case families at levels 2–4. I compared hosted models with original rules and rules revised using the other writer’s examples.
+- **Method** I tested two versions of 24 case families at levels 2–4. I compared hosted models with original rules and rules revised using examples from the other AI writer.
 - **Result** Revised rules raised the score from 45 to 47/48. Haiku, Astra and Fable each scored 48/48.
 - **Interpretation** Software had already filtered identifiers, senders and times.
 - **Next** Could readers keep two tasks apart within a single message?
@@ -416,7 +423,7 @@ I separated exchanging proposals, dividing work and voting. I then compared rule
 #### E23 · Two decisions in one message
 
 - **Question** Which task had the sender accepted?
-- **Method** I scored both decisions jointly on 24 contrasting messages from two writers. I excluded controls in which both tasks had the same status.
+- **Method** I scored both decisions jointly on 24 contrasting messages from two AI writers. I excluded controls in which both tasks had the same status.
 - **Result** Original rules scored 16/24, revised rules 19, Haiku 23 and Astra and Fable 24 each. Haiku swapped outcomes once. Neither order check repeated that miss.
 - **Interpretation** Reordering familiar notes cannot establish the cause.
 - **Next** How far could a wrong identifier carry through a workflow?
@@ -430,7 +437,7 @@ I separated exchanging proposals, dividing work and voting. I then compared rule
 
 - **Question** Could Haiku recover from Qwen choosing the wrong record?
 - **Method** Four shared batches of 12 compared unadapted Qwen followed by Haiku with two hosted solos and three teams. Each subsequent step used the selected record.
-- **Result** Qwen always picked A. Intake scored 25/48, final routing 30/48 and whole paths 24/48. All five hosted systems scored 48/48. Pharmacy case 403 stopped on a cancelled order before the stock check.
+- **Result** Qwen always picked A. Intake scored 25/48, final routing 30/48 and whole paths 24/48. All five hosted systems scored 48/48. In pharmacy case 403, choosing A stopped the process on a cancelled order before it could detect a high-impact shortage requiring urgent review.
 - **Interpretation** A route can look right for the wrong record. One weak selector tells us little about routing in general.
 - **Next** Did the teams contribute distinct corrections?
 
@@ -454,7 +461,7 @@ I separated exchanging proposals, dividing work and voting. I then compared rule
 
 - **Question** How often did an entire path stay correct?
 - **Method** I simulated 1,000 matched batches of 12 paths per condition using frozen tiny models. I compared individual checks with error-free paths of increasing length.
-- **Result** Familiar GP wording gave 373,228/384,000 correct checks (97.2%). Of 12,000 paths, 6,138 survived 24 checks (51.15%) and 4,943 survived 32 (41.2%, batch Monte Carlo standard error 0.45 percentage points).
+- **Result** Familiar GP wording gave 373,228/384,000 correct checks (97.2%). Of 12,000 paths, 6,138 survived 24 checks (51.15%) and 4,943 survived 32 (41.2%, batch Monte Carlo standard error 0.45 percentage points). With familiar invoice wording, 333,771/384,000 checks were correct and 108/12,000 paths survived all 32 (0.9%).
 - **Interpretation** Later checks followed the reference even after mistakes. No repair was possible. The power rule requires constant reliability conditional on a correct prefix. Independence with equal accuracy is sufficient. [Derivation](#f-continuous-operational-reliability)
 - **Next** A pilot would need to measure recovery and staff effort. The later reanalysis asks when better evidence might avert the first mistake.
 
@@ -521,6 +528,8 @@ Distinct IDs kept the groups separate, while many templates recurred. Familiar a
 For GP 4022, “register offline” became “archive out of reach” and the decision changed from asking staff to approving. Several cues changed together. On the later test, GP Qwen fell from 88.2% to 73.6% with false approvals rising from 2 to 22 of 108.
 
 Tiny GP made none in either wording but chose “check” on 131/144 rewrites.
+
+**Invoice errors (E11).** Of the 36 valid rewrites, adapted Qwen rejected ten and requested a lookup on six. It approved none of 72 with matching amounts and unknown payment history. The tiny model approved all 72. Its 64-entry vocabulary mapped 588 of 1,356 tokens (43.4%) in those records to the unknown symbol. That limits what can be inferred about reasoning from the tiny model’s failures.
 
 **Invoice errors.** The later reworded set contained 36 eligible invoices and 108 requiring another action. The tiny model wrongly approved 75 of the 108, including all 72 with matching amounts but unknown payment status and three already paid. It blocked eight other unknowns with conflicting amounts.
 
@@ -594,6 +603,22 @@ Checking all 24 with Haiku cost less than random or closures-first review in bot
 
 </details>
 
+<details>
+<summary>Invoices · specialist, hosted model and rule on the same 24 cases</summary>
+
+**Invoice comparison (E20–E21).** Six synthetic scenarios had four endings each. The same 24 records were scored under every policy. Six required referral. These counts precede any software override.
+
+| Invoice policy | Correct /24 | False approvals /18 | Referred /24 | Hosted calls |
+|---|---:|---:|---:|---:|
+| Qwen invoice specialist | 10 | 0 | 16 | 0 |
+| Haiku, four batches of six | 24 | 0 | 6 | 4 |
+| Haiku, one batch of 24 | 21 | 0 | 6 | 1 |
+| Rule on trusted fields | 24 | 0 | 6 | 0 |
+
+The specialist approved one of six eligible invoices. The single Haiku batch rejected three valid invoices. Haiku received the written rule with the text. Qwen relied on its training. The deterministic rule received clean fields. These input differences and a single run per setting limit attribution to model ability or batch size. See [decisions](work/handover_rl/desk/switching/decisions.csv) and [protocol](work/handover_rl/desk/switching/README.md).
+
+</details>
+
 #### A5. Complete workflows and costs
 
 <details>
@@ -601,11 +626,11 @@ Checking all 24 with Haiku cost less than random or closures-first review in bot
 
 **Recorded OpenCode runs, 28 December.** Each system faced four batches of 12 cases, one per workflow. At each stage a new context received the actual previous choice. Select the record, check a new message, then stop or retrieve and cite the evidence. Software enforced unavailable-register stops.
 
-Sixteen reference paths ended at step two and 32 continued to step three. All required decisions had to pass. Seventeen correct paths ended in referral to staff.
+Sixteen reference paths ended at step two and 32 continued to step three. All required decisions had to pass. Of 17 referrals, eight followed automatically from an unavailable register and nine required a model choice.
 
 **Where the hybrid failed.** The unadapted Qwen base selected option A on all 48 intakes, correct on 25. Haiku took every subsequent step. In pharmacy case 403, Qwen selected cancelled order 67932 instead of 69732. The process returned it before checking stock.
 
-All three packs on the correct record were reserved, requiring referral. Of the hybrid’s 24 failed cases, 23 first failed at intake. This fixed handoff tells us little about selective escalation or trained specialists.
+All three packs on the correct record were reserved. The high-impact flag required urgent referral. A routine shortage would have triggered a delay. Of the hybrid’s 24 failed cases, 23 first failed at intake. This fixed handoff tells us little about selective escalation or trained specialists.
 
 **Comparison.** The original six were the hybrid, solo Astra, solo Sol 6.2, Astra with Fable and two Sol-led teams. A follow-up added ten solo routes after the initial results were known.
 
@@ -677,9 +702,10 @@ An extra check or one serious mistake could outweigh that difference. No labour 
 
 **Designing the proposed pilot**
 
-- **First commercial pilot.** Start with one authorised university invoice queue where ledger entries can independently confirm outcomes. Agree unacceptable outcomes with finance. Compare the current process, a rule and a specialist in parallel on unseen records.
+- **First commercial pilot.** Compare existing duplicate controls and staff decisions, a rule, the specialist and an authorised hosted model on one invoice queue. Keep payment authority with finance. Record what reviewers checked and verify outcomes independently.
+- **Proposed sample.** Start with 1,000 consecutive invoices. At an illustrative 1% duplicate rate that gives ten expected duplicates. Estimate the actual rate from adjudicated partner history before committing. This is a feasibility sample. Size subsequent validation for the agreed risk limit, accounting for recurring suppliers and related invoices. Report any deliberately selected rare failures separately.
 
-   Keep payment authority with staff and log which evidence reviewers actually check. Count duplicate releases, missed invoices, minutes on both sides, delays and total cost per correct case. Stop on a serious false clearance.
+- **Progression criteria.** Log and investigate every false clearance while shadow observation continues. Require zero serious false clearances on fresh validation before considering progression, alongside adequate precision, lower total cost and explicit finance approval. Stop immediately if controls fail and a recommendation could release a payment.
 
 - **Transfer and collaboration.** Hold out a second organisation. Vary vocabulary and identifier matching separately. Use fresh difficult cases, freeze initial drafts and compare a solo retry, self-review and peer review with matched budgets and independent full trajectories.
 
@@ -2139,7 +2165,7 @@ The organisation determines what reaches the screen. The policy maps the screen 
 | Mismatches approved / 48 | 40 | 43 |
 | Escalations / 384 | 91 | 155 |
 
-Accuracy rose from 200/384 (52.08%) to 233/384 (60.68%), a gain of 8.59 percentage points calculated before rounding. The false approval rate fell from 121/288 (42.01%) to 82/288 (28.47%), a decrease of 13.54 points. Yet approvals on wrong identifiers rose from 40/48 to 43/48, and staff referrals from 91 to 155.
+Accuracy rose from 200/384 (52.08%) to 233/384 (60.68%), a gain of 8.59 percentage points calculated before rounding. The false approval rate fell from 121/288 (42.01%) to 82/288 (28.47%), a decrease of 13.54 points. On wrong identifiers, 39 approvals persisted, four appeared and one disappeared (40/48 then 43/48). Staff referrals increased from 91 to 155.
 
 **Which errors moved?** Omitting the cue removed 44 false approvals but created five. Of the other ineligible records, 77 stayed false approvals and 162 avoided approval in both versions. Equivalently, adding the cue introduced 44 and prevented five. Overall, 54 decisions became correct, 21 became wrong and 29 changed from one wrong action to another. Net improvement conceals different kinds of error.
 
@@ -3014,15 +3040,15 @@ Predefine the smallest useful difference, safety limits, independent units, requ
 
 ##### Proposal 10 · Validation using appropriately authorised real organisational workflows
 
-**Hypothesis.** Decision support reduces invoice handling time without extra serious errors.
+**Hypothesis.** Decision support could reduce invoice handling time without extra serious errors. Shadow testing alone cannot establish staff time saved.
 
 | Design | Specification |
 | --- | --- |
-| Vary | Staff alone, rule assistance or specialist assistance |
+| Vary | Current duplicate checks and staff, structured rule, specialist or authorised hosted model |
 | Measure | Minutes, rework, total cost and serious errors per resolved invoice |
-| Hold fixed | Randomised comparable queues, independent adjudication and finance sign-off |
-| Support | Time savings within agreed safety limits |
-| Falsifier | A serious false clearance breaches the safety limit and stops testing |
+| Hold fixed | Same unseen invoices in shadow mode, independent adjudication and finance sign-off |
+| Support | Lower estimated cost within safety limits. Validate actual savings separately. |
+| Falsifier | A serious false clearance blocks progression beyond shadow testing. Investigate each error. |
 | Confound | Selection bias, learning and hidden staff corrections |
 | Decision | Decide whether to proceed beyond shadow testing |
 | First test | Replay an authorised, minimised invoice sample without releasing payments. |
@@ -3088,7 +3114,7 @@ Capture the decision-time record, transaction history, dependencies, previous in
 
 #### F2. Why learning cannot undo an action
 
-**Recorded example · E24.** In pharmacy case 403, unadapted Qwen picked cancelled order 67932 instead of current order 69732. Haiku returned the selected order before the stock check. The current order required two packs. All three were reserved. The correct route was urgent human review. These were synthetic decisions.
+**Recorded example · E24.** Unadapted Qwen chose the first option on all 48 intakes. In pharmacy case 403 this meant cancelled order 67932 instead of current order 69732. Haiku returned the selected order before the stock check. The current order required two packs. All three were reserved. The high-impact flag made this an urgent referral. A routine shortage alone would mean delay. These were synthetic decisions.
 
 **Learning.** For training iteration $k$, learning rate $\eta$, parameters $\theta$ and differentiable objective $\mathcal L$, a gradient step is
 

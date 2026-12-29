@@ -1,22 +1,28 @@
-# Theory One Labs | Decisions for the first pilot
+# Pilot decisions | Where to start and what to fund
 
-**Recommendation · 29 December 2026** — Seek one paying finance partner. Collect live evidence before committing to an archive or dedicated hardware. The synthetic studies did not compare data sources.
+**For the pilot sponsor, finance owner and engineering lead · 29 December 2026**
 
-## 1 · Where should we start?
+**Decision requested.** Seek one paying university finance partner. Defer archive purchases and dedicated hardware.
 
-- **Options** — GP follow-up, university invoices, scientific replication or discharge pharmacy.
-- **Trade-off** — The tiny model approved 72 of 72 reworded invoices with matching amounts and unknown payment status. Finance can verify outcomes against the ledger. The highest-value workflow remains unknown.
-- **First action** — Ask finance for two similar invoices that required opposite actions. Check earlier payments, reversals and staff overrides. Establish the cost of delay and willingness to pay.
+## 1 · Why start with invoices?
 
-## 2 · Which decisions can we automate?
+**Finance owner** — Verify outcomes against supplier statements, reversals and payments. Find two similar invoices that required opposite actions. Identify what staff knew, who intervened and what existing duplicate checks missed.
 
-- **Options** — Staff alone, rules, a specialist, a hosted model or a team.
-- **Trade-off** — Seven systems scored 48/48, including 17 referrals. The lowest token estimate among them was USD 0.02399 per batch. Review costs could change the ranking. A referral does not establish resolution.
-- **First action** — Compare a rule and a specialist alongside staff. Require dated proof. Refer missing or contradictory evidence. Finance retains payment authority. Stop on any serious incorrect clearance.
+On 144 reworded synthetic invoices, the Qwen specialist wrongly cleared 4/108 ineligible invoices, three already paid. It withheld approval on 16/36 valid ones. No real ledger was queried.
+
+## 2 · What must a pilot prove?
+
+**Engineering lead** — Compare existing staff and duplicate checks, a structured rule, the Qwen specialist and an authorised hosted model. On 24 separate synthetic invoices, Qwen scored 10/24 with 16 referrals against six required. The rule scored 24/24 with clean fields. Haiku scored 24/24 in four batches and 21/24 in one.
+
+- **Scope** — Propose 1,000 consecutive invoices in shadow mode. At an illustrative 1% duplicate rate, expect ten duplicates. Replace this assumption with finance’s measured rate. Rare errors require more evidence.
+- **Control** — Finance alone authorises payments. Review every error. Any serious false clearance blocks progression. Zero observed errors alone cannot justify release.
+- **Measure** — Compare total cost per correctly resolved invoice, including evidence retrieval, staff time, delays and corrections.
+
+**Why count staff time?** In a separate four-workflow test, four individual models and three teams scored 48/48. The lowest estimated token cost among them was USD 0.02399 for all 48 cases. Models chose nine referrals and software forced eight. Final outcomes were unmeasured.
 
 ## 3 · How should we allocate a hypothetical USD 100,000?
 
-**A** buys licensed histories, including assets of discontinued firms. **B** places an engineer with a paying partner. **C** adds targeted data after the pilot.
+**Sponsor’s judgement** — Start with B. Consider C for specific gaps. The studies did not compare live and historical data.
 
 | Decision criterion | A · Buy history first | B · Find a paying partner | C · Partner, then targeted history |
 |---|---|---|---|
@@ -31,8 +37,6 @@
 | Downside | Stranded purchase | Bespoke service costs | Two integration efforts |
 | Reversibility | Low after purchase | Stop at pilot boundary | Release funds in stages |
 
-**Recommendation** — Start with B. In pharmacy case 403, a wrong record prevented a stock check. If live records leave a gap, consider C. Ask a seller to reconstruct an exception from a permitted sample. Check dates, omissions, rights and cleaning costs.
+**Illustrative limits in USD** — 15,000 discovery, 25,000 pilot, 20,000 conditional sample validation and 40,000 reserve. Revisit A for cheaper, licensed evidence meeting a confirmed need. Stop if no buyer will pay.
 
-**Illustrative limits in USD** — 15,000 discovery + 25,000 pilot + 20,000 conditional sample validation + 40,000 reserve. Revenue probabilities are unknown. Revisit A only for a cheaper source that meets a confirmed need. Stop if no buyer will pay.
-
-[Review the proposed pilot and underlying evidence](https://retinapeg.github.io/workflow-lab-demo/#timeline-12)
+[Review the proposed pilot](https://retinapeg.github.io/workflow-lab-demo/#timeline-12)
