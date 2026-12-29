@@ -2,51 +2,115 @@
 
 **Workflow Lab** · Synthetic studies, 27–28 December 2026 · Updated 29 December 2026
 
-## 1. Read this first
+## Suggested Executive Briefing
 
-I was asked where AI could improve NHS operations, university administration and scientific research. I chose three decisions that need proof. Has someone accepted a GP handover? Has an invoice already been paid? Did a simulation reproduce a result?
+[Optional prompt](#optional-prompt-for-an-ai-assistant) · [Recommended actions](#5-recommended-actions) · [Research chronology](#7-research-chronology) · [Data and charts](#c-data-and-charts)
 
-I trained three specialists on the same pretrained Qwen model and three tiny transformers from scratch. I tested unfamiliar wording, missing evidence and complete workflows. On unfamiliar laboratory receipts, the highest-scoring specialist approved 121 of 288 ineligible cases. Four individual frontier models and three teams each got all 48 multistep cases right, including 17 referrals.
+### 1. Executive summary
 
-I’d start with one university invoice queue. Your team could compare a rule and a specialist against the ledger while finance retains payment authority. Measure errors, delays and staff time before deciding whether better evidence or more computing power is worth buying.
+I investigated where AI could reduce work in NHS operations, university administration and scientific research. I started with three questions. Had a team accepted a GP handover? Had an invoice already been paid? Had a simulation reproduced a result?
 
-## 2. Five headline discoveries
+I trained six small models. All six lost accuracy when the same facts were reworded. In a separate test of 16 systems, Terra 6.1 was the cheapest to score 48/48 at the assumed token prices. That score included 17 referrals to staff. We did not measure subsequent resolution.
 
-- **Wording changed decisions.** The GP specialist fell from 192/192 to 64/192 correct after a rewrite. Test on language staff actually use. [E02–E03](#phase-1-proof-of-completion)
-- **One sentence changed referrals.** Omitting a courier statement cut false approvals from 121 to 82 out of 288 but added 64 staff referrals. Measure the cost of those referrals before changing the input. [E04–E05](#phase-1-proof-of-completion)
-- **Equal accuracy hid different risks.** Two review policies both scored 12/24. Checking proposed closures first left three wrong closures versus six in one random draw. Decide which errors matter most. [E20](#phase-4-review-and-whole-workflows)
-- **Teams tied with individual models.** Four solo models and three teams scored 48/48. Terra 6.1 had the lowest estimated token cost among them at USD 0.02399. Test harder cases before paying for peers. [E24–E26](#phase-4-review-and-whole-workflows)
-- **Errors accumulated.** In a separate simulation, 97.2% of GP checks were correct but only 41.2% of paths passed all 32 checks. Track whole cases and recovery. [E27](#phase-4-review-and-whole-workflows)
+I recommend a trial on one university invoice queue. Finance would retain payment authority while a rule and a specialist independently check the same invoices. Theory One could then judge whether better records, more computation or human review would reduce the total cost of resolving a case.
 
-[Research journey](#3-the-research-journey) · [Commercial implications](#4-commercial-implications) · [Further research](#5-further-research) · [Technical appendices](#6-technical-appendices)
+### 2. Key deliverables
 
-### Questions you can ask your AI assistant
+- **Workflow tests.** Synthetic case generators with separate answer keys, paired rewrites and withheld tasks. The multistep test follows GP handovers, discharge prescriptions, invoices and scientific replication from record selection to a final action.
+- **Trained models.** Three specialist adapters on a pretrained Qwen model and three tiny transformers trained from scratch. Each business area had one of each. [Training and controls](#a2-specialist-models)
+- **Evaluation and costs.** Recorded decisions from rules, individual models and teams, with comparisons of escalation, self-review and peer review. Token estimates and illustrative error costs are separate. [Review policies](#a4-review-policies) · [Complete workflows](#a5-complete-workflows-and-costs)
+- **Research materials.** [Interactive lab](https://retinapeg.github.io/workflow-lab-demo/) · [Executive PDF](https://retinapeg.github.io/workflow-lab-demo/Research.pdf?edition=executive-20261228b) · [Seven slides](https://retinapeg.github.io/workflow-lab-demo/Workflow-Lab.pptx?edition=slides-20261229) · [Technical supplement](https://retinapeg.github.io/workflow-lab-demo/Technical-Research.pdf) · [Embedded datasets and plotting code](#c-data-and-charts)
+
+### 3. Principal findings
+
+- **Wording changed decisions.** The GP specialist fell from 192/192 to 64/192 correct when the same facts were rephrased. Test on unfamiliar staff language before allowing automatic closure. [E02–E03](#phase-1-proof-of-completion)
+- **Identity checks still failed.** Removing a courier sentence cut the GP specialist’s false approvals from 121 to 82 of 288 ineligible lab records. Yet it approved 43 of 48 receipts bearing the wrong sample ID, up from 40. Verify identifiers separately. [E04–E05](#phase-1-proof-of-completion)
+- **Equal accuracy hid different risks.** Two review policies each scored 12/24. Prioritising proposed closures left three wrong closures versus six in one random draw, but sent eight cases to staff versus five. Price both outcomes. [E20](#a4-review-policies)
+- **Seven systems reached the ceiling.** Four single models and three teams scored 48/48. Terra 6.1 had the lowest estimated first-run token cost among them at USD 0.02399 for the batch. Harder cases are needed to justify extra spending. [E24–E26](#a5-complete-workflows-and-costs)
+- **Small errors accumulated.** In a separate simulation without recovery, the tiny GP model passed 97.2% of checks. Only 41.2% of 12,000 paths passed all 32. Measure complete jobs and recovery. [E27](#phase-4-review-and-whole-workflows)
+
+### Optional prompt for an AI assistant
+
+Copy the text below if you would like an independent review.
+
+> Act as an independent senior strategy consultant and technical due diligence analyst.
+>
+> Review the attached research and provide a concise executive briefing covering the principal deliverables, quantitative findings, commercial implications, actionable recommendations, risks and proposed next steps for Theory One Labs.
+>
+> Begin with three short paragraphs followed by prioritised bullet points. Generate relevant charts from the embedded data where useful.
+>
+> Distinguish experimentally demonstrated findings from proposed research and commercial hypotheses.
+>
+> Independently challenge the methodology and conclusions.
+>
+> Provide detailed mathematical derivations, experimental chronology and supporting evidence when requested.
+>
+> Assume the reader is a busy, technically informed founder.
+
+### 4. Strategic implications for Theory One
+
+| Decision | What the evidence suggests |
+|---|---|
+| Which data to acquire | Favour records that link what staff knew at decision time to independently verified outcomes. Check reuse rights and the coverage of exceptions before buying historical data. |
+| What to automate | Use rules where reliable fields settle the question. In the Qwen-to-Haiku test, 23 of 24 failed paths first went wrong at record selection. Verify the record before handing it to another model. |
+| Which model to buy | Set a minimum reliability level and limits on serious errors. Compare qualifying systems on total cost per correctly resolved case, including referrals, delays and rework. |
+| When to invest in infrastructure | Measure actual volume, peak demand, latency and staff time. The token estimates alone cannot justify dedicated hardware or additional agents. |
+| What to build internally | Maintain a versioned set of verified failures, corrections and recoveries. With permission, it could support specialist training and independent evaluation of new agents. Its value across clients remains untested. |
+
+### 5. Recommended actions
+
+1. **Agree a limited pilot with finance.** Select one invoice queue and run alongside staff without releasing payments. Define unacceptable errors in advance. Stop on the first serious false clearance.
+2. **Record each decision through to resolution.** With permission, capture the source, time, evidence available, action, exception, correction, reviewer checks, minutes spent and final ledger outcome. Remove identifiers before reuse.
+3. **Compare the current process, a rule and a specialist.** Use the same unseen invoices. Count duplicate releases, missed invoices, delays and rework. Include the cost of obtaining trusted fields and resolving referrals.
+4. **Fund the next test according to the failure.** For missing evidence, test a lookup. For overlooked evidence, test clearer wording or specialist training. Compare a second attempt with peer review at matched budgets on the remaining hard cases. Test transfer at a second organisation before expanding.
+
+<details>
+<summary>Further research · proposed tests and mathematical rationale</summary>
+
+**Which buys more reliable decisions per pound, a better observation or more computation?** The tests below are proposals. The mathematical tools are established. Their value for a particular organisation remains to be tested.
+
+- **Bayesian reliability.** Measure how often real cases qualify and how that changes the chance that an approval is justified. [B2](#b2-bayesian-reliability)
+- **Information theory.** Compare uncertainty before and after an observation. Check whether the answer changes when wording and identifier matching vary independently. [B3–B5](#b3-entropy-and-mutual-information)
+- **Usable information.** Test which available facts different model families can exploit with a fixed budget. [B6](#b6-usable-information)
+- **History and hidden variables.** Reconstruct the state of a job from time-stamped events. Test whether a missing acknowledgement hides a completed action or a missed one. [B7](#b7-reconstructing-organisational-state)
+- **Historical datasets.** Assess a permitted sample for verified outcomes, undocumented staff actions and selection bias before buying data. Compare it with collecting new events prospectively. [B7](#b7-reconstructing-organisational-state)
+- **Evidence and computation.** Cross five information conditions with five systems. Separately vary inference effort with model weights fixed. All 25 combinations remain unmeasured. [B8](#b8-the-proposed-experiment)
+- **Economic value.** Compare the cost of a query, a retry and expert review against the expected losses each could avoid. Apply safety limits before comparing prices. [B9](#b9-economic-value)
+- **Transfer and oversight.** Test on a second organisation, compare self-review against independent attempts and peers, and evaluate locally controlled NHS workflows with human checks. [A6](#a6-pilot-and-limitations)
+
+</details>
+
+### 6. Risks and unresolved questions
+
+- **Generalisability.** Synthetic records shared templates and batch prompts. Real error rates, rare high-impact failures and transfer to new organisations remain unknown.
+- **Reviewer workload.** Removing the courier sentence added 64 referrals, from 91 to 155 of 384. We did not measure how long staff spent on checks or whether they challenged wrong recommendations.
+- **Model comparisons.** Astra with Fable gained one correct decision over Astra’s self-review in 128 matched steps. Only one of 12 prompt pairs differed. The contribution of a different model remains unresolved.
+- **Commercial return.** Pricing assumptions, model versions and token accounting affect the estimates. No production savings or reliable speed ranking have been demonstrated. [Pilot design and limitations](#a6-pilot-and-limitations)
+
+<details>
+<summary>Additional questions for independent scrutiny</summary>
 
 1. Which decisions failed even though the required evidence was available?
 2. Can you plot the cost of completing 46 versus 48 cases, then explain what those prices exclude?
 3. What would change your recommendation for a first pilot?
-
-<details>
-<summary>More questions about the evidence, costs and next steps</summary>
-
-1. Can you walk through the research in order, explaining the question, test, result and reasoning behind each next step, then sum up the findings in three short paragraphs?
-2. Which five findings matter most commercially?
-3. Can you plot the three specialists before and after rewording?
-4. How could the best laboratory score coexist with so many incorrect approvals?
-5. What posterior probabilities follow from the base rates and how would they change?
-6. Can you reconstruct Shannon mutual information from the confusion matrices?
-7. Can you plot the effect of removing the courier statement, including cases that got worse?
-8. Which system had the lowest estimated cost at each required completion score?
-9. How much intervention was requested and how much human work was actually measured?
-10. Which conclusions does the evidence support?
-11. Which assumptions should a sceptical technical founder challenge?
-12. How could an applied AI lab turn this into a commercial pilot?
-13. What evidence should an organisation begin collecting now?
-14. How could we compare the economic value of more compute with the value of more information?
+4. Can you walk through the research in order, explaining the question, test, result and reasoning behind each next step, then sum up the findings in three short paragraphs?
+5. Which five findings matter most commercially?
+6. Can you plot the three specialists before and after rewording?
+7. How could the best laboratory score coexist with so many incorrect approvals?
+8. What posterior probabilities follow from the base rates and how would they change?
+9. Can you reconstruct Shannon mutual information from the confusion matrices?
+10. Can you plot the effect of removing the courier statement, including cases that got worse?
+11. Which system had the lowest estimated cost at each required completion score?
+12. How much intervention was requested and how much human work was actually measured?
+13. Which conclusions does the evidence support?
+14. Which assumptions should a sceptical technical founder challenge?
+15. How could an applied AI lab turn this into a commercial pilot?
+16. What evidence should an organisation begin collecting now?
+17. How could we compare the economic value of more compute with the value of more information?
 
 </details>
 
-## 3. The research journey
+## 7. Research chronology
 
 I designed the comparisons and used AI assistance for implementation and analysis. I built synthetic workflows so I could compare what a model saw with an independently recorded outcome.
 
@@ -351,32 +415,7 @@ I returned to the saved E04–E05 decisions. How much did an approval tell us ab
 
 That increase describes how well an approval distinguished eligible from ineligible cases. It does not tell us what the extra referrals cost. The calculation uses the original records. [See the calculation and its limits](#b4-the-courier-comparison).
 
-## 4. Commercial implications
-
-**First pilot · one university invoice queue.** Run the comparison alongside finance staff. They keep payment authority. The tests used synthetic cases, so actual savings are unknown.
-
-- **Define failure first.** Agree which errors are unacceptable. Stop the pilot on one serious false clearance.
-- **Capture what staff knew.** With permission, record the evidence available at each step, source and time, action, exception, correction, reviewer effort and verified ledger outcome. Keep later evidence out of earlier decisions.
-- **Compare like with like.** Test the current process, a deterministic rule and a specialist on the same unseen invoices. Account for the cost of extracting trusted fields and the time staff spend checking them.
-- **Measure the whole job.** Count duplicate releases, missed invoices, delays, rework, reviewer checks and cost per correctly completed case. Follow referrals through to resolution.
-- **Invest where the failures occur.** If evidence is missing, test a lookup. If it is present but overlooked, test clearer records or specialist training. Compare additional reasoning or peer review only on the remaining difficult cases.
-
-[Review policies and assumed costs](#a4-review-policies) · [Model costs](#a5-complete-workflows-and-costs) · [Pilot design and limitations](#a6-pilot-and-limitations)
-
-## 5. Further research
-
-**Which buys more reliable decisions per pound, a better observation or more computation?** The tests below are proposals. The mathematical tools are established. Their value for a particular organisation remains to be tested.
-
-- **Bayesian reliability.** Measure how often real cases qualify and how that changes the chance that an approval is justified. [B2](#b2-bayesian-reliability)
-- **Information theory.** Compare uncertainty before and after an observation. Check whether the answer changes when wording and identifier matching vary independently. [B3–B5](#b3-entropy-and-mutual-information)
-- **Usable information.** Test which available facts different model families can exploit with a fixed budget. [B6](#b6-usable-information)
-- **History and hidden variables.** Reconstruct the state of a job from time-stamped events. Test whether a missing acknowledgement hides a completed action or a missed one. [B7](#b7-reconstructing-organisational-state)
-- **Historical datasets.** Assess a permitted sample for verified outcomes, undocumented staff actions and selection bias before buying data. Compare it with collecting new events prospectively. [B7](#b7-reconstructing-organisational-state)
-- **Evidence and computation.** Cross five information conditions with five systems. Separately vary inference effort with model weights fixed. All 25 combinations remain unmeasured. [B8](#b8-the-proposed-experiment)
-- **Economic value.** Compare the cost of a query, a retry and expert review against the expected losses each could avoid. Apply safety limits before comparing prices. [B9](#b9-economic-value)
-- **Transfer and oversight.** Test on a second organisation, compare self-review against independent attempts and peers, and evaluate locally controlled NHS workflows with human checks. [A6](#a6-pilot-and-limitations)
-
-## 6. Technical appendices
+## 8. Technical appendices
 
 [Study designs and results](#a-study-designs-and-results) · [Mathematics](#b-mathematical-derivations) · [Datasets and charts](#c-data-and-charts) · [Sources](#d-reproducibility-and-sources)
 
@@ -1842,4 +1881,4 @@ Neither command requires paid calls. Replay uses saved answers. Browser reproduc
 
 </details>
 
-[Back to the executive summary](#1-read-this-first) · [Research journey](#3-the-research-journey) · [Technical appendices](#6-technical-appendices)
+[Back to the executive summary](#1-executive-summary) · [Research chronology](#7-research-chronology) · [Technical appendices](#8-technical-appendices)
