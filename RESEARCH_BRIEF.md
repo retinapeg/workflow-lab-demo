@@ -1,6 +1,6 @@
 # What is the cheapest way to complete a workflow reliably?
 
-**Four workflows · 48 synthetic cases · 16 systems**
+**Research brief · Four workflows · 48 synthetic cases · 16 systems**
 
 I tested single models, model teams and a two-model handover on the same 12 cases per workflow. Each system chose between two records. Later steps used its choice, even when it picked the wrong one.
 
@@ -11,7 +11,7 @@ I tested single models, model teams and a two-model handover on the same 12 case
 | **Scientific replication** | Identify the requested simulation run. | Reject the run if its recorded settings breach a requirement. | Check the latest archived result against the stated tolerance. Report a pass, failure or need for review. |
 | **NHS discharge pharmacy** | Find the current take-home prescription. | Return it to pharmacy if pharmacist verification is outstanding or withdrawn. | Count unreserved packs of the right type and verify the final sign-off. Flag readiness, delay or urgent review. |
 
-**Why the first step mattered.** In pharmacy case 403, Qwen chose a cancelled prescription. Haiku returned it before checking stock. The current prescription needed two packs. All three on the shelf were reserved, so the right action was urgent human review.
+**Why the first step mattered.** In pharmacy case 403, unadapted Qwen chose a cancelled prescription. Haiku returned it before checking stock. The current prescription needed two packs. All three on the shelf were reserved, so the right action was urgent human review.
 
 **What counted as a pass.** Every required decision had to be correct, including the source cited at step 3. Of 48 cases, eight had a clear reason to stop at step 2 and software referred eight more to staff when a register was unavailable. The other 32 required all three steps. A perfect run covered **128 decisions**.
 
@@ -25,7 +25,7 @@ I tested single models, model teams and a two-model handover on the same 12 case
 
 I investigated where AI could reduce work in NHS operations, university administration and scientific research. In each area I asked what evidence a system needed to finish a task safely and when it should ask a person.
 
-I trained six small models. All six lost accuracy when the same facts were reworded. In a separate test of 16 systems, Terra 6.1 was the cheapest to score 48/48 at the assumed token prices. That score included 17 referrals to staff. We did not measure subsequent resolution.
+I trained three specialist adapters on Qwen and three small transformers from scratch. All six lost accuracy when the same facts were reworded. In a separate test of 16 systems, Terra 6.1 was the cheapest to score 48/48 at the assumed token prices. That score included 17 referrals to staff. We did not measure subsequent resolution.
 
 I recommend collecting live data from one university invoice queue. Finance would retain payment authority while a rule and a specialist independently check the same invoices. Theory One could then judge whether better records, more computation or human review would reduce the total cost of resolving a case.
 
@@ -85,7 +85,7 @@ Copy the text below if you would like an independent review.
 - **Look for counterexamples.** Pair similar cases with different outcomes. Ask a second reviewer to replay unseen cases using only the recorded evidence. Check disagreements against an independent source and the final ledger. Distinguish missing evidence from evidence the reviewer overlooked.
 - **Define a stopping rule.** Block release on absent, stale or conflicting proof. Name the person who must resolve it. Count cases with sufficient evidence, unresolved discrepancies, unrecorded interventions and time to repair. Repeat after process changes. Finite observations cannot establish complete knowledge of an organisation.
 
-**Capital allocation · live data first.** The chosen direction is to observe one paying finance partner before buying historical records. The study did not directly compare the two data sources. In pharmacy case 403, the selected record determined which evidence the next model saw. A final status alone could hide why that happened or who fixed it.
+**Capital allocation · live data first.** I recommend observing one invoice queue with a paying finance partner before buying historical records. The study did not directly compare the two data sources. In pharmacy case 403, the selected record determined which evidence the next model saw. A final status alone could hide why that happened or who fixed it.
 
 <details>
 <summary>How to allocate USD 100,000 · options, trade-offs and conditions for changing course</summary>
@@ -97,13 +97,13 @@ Copy the text below if you would like an independent review.
 | Decision criterion | A · Buy history first | B · Find a paying partner | C · Partner, then targeted history |
 |---|---|---|---|
 | Time to useful evidence | After rights and cleaning | Once staff grant access | Pilot first, transfer later |
-| Chance of revenue | No buyer test | Direct test of payment | Test payment before buying data |
-| Cost of usable evidence | Unknown yield per record | Engineer and staff time | Pilot plus targeted sample |
+| Revenue prospects | No buyer test | Ask a buyer to pay | Test demand before buying data |
+| Cost of usable evidence | Rights, cleaning and gaps | Engineer and staff time | Pilot plus sample review |
 | Hidden interventions | May be absent from logs | Observe staff corrections | Use observed gaps to screen data |
 | Error propagation | Needs linked events | Follow cases to closure | Compare live and past failures |
 | Generalisation | Breadth depends on sources | One organisation | Test a second source |
 | Ownership and reuse | Negotiate licence scope | Agree partner permissions | Secure both sets of rights |
-| Lasting advantage | Rare, reusable histories | Workflow expertise | Reusable tests if rights allow |
+| Potential advantage | Rare, reusable histories | Workflow expertise | Reusable tests if rights allow |
 | Downside | Stranded purchase | Bespoke service costs | Two integration efforts |
 | Reversibility | Low after purchase | Stop at pilot boundary | Release funds in stages |
 
@@ -186,7 +186,7 @@ A system can report a job as complete after handing it to someone else. I starte
 - **Question** How much work did the model finish without help?
 - **Method** A decision layer on fixed Qwen features handled the same 240 jobs in two wordings, with 14 distinct opening messages per wording.
 - **Result** Unaided completions fell from 180 to 40. A simulated colleague handled 180 of the 220 jobs resolved after rewriting.
-- **Interpretation** Help was instant and always correct. Jobs 11 and 17 looked identical until a register check revealed refusal versus acceptance.
+- **Interpretation** Help was instant and always correct. In the original wording, jobs 11 and 17 looked identical until a register check revealed refusal versus acceptance. After the rewrite, the model referred both jobs.
 - **Next** Could a specialist recognise proof without handing so much work to someone else?
 
 #### E02 · Three specialist models
@@ -1858,9 +1858,9 @@ plt.show()
 <details>
 <summary>E01–E27, including E19a and E19b · original files and controls</summary>
 
-Use the [interactive lab](https://retinapeg.github.io/workflow-lab-demo/) for public replays, individual decisions and local inference. Relative paths refer to the full research repository. They are optional for the aggregate analysis. Under [work/handover_rl/](work/handover_rl/) the prefix **desk/** contains the later experiments.
+Use the [interactive lab](https://retinapeg.github.io/workflow-lab-demo/) for public replays, individual decisions and local inference. Relative links identify files in the private research repository. The embedded data and code suffice to reproduce the aggregate charts without repository access. Under [work/handover_rl/](work/handover_rl/) the prefix **desk/** contains the later experiments.
 
-The [seven presentation slides](https://retinapeg.github.io/workflow-lab-demo/Workflow-Lab.pptx?edition=slides-20261229) follow the main findings through to the proposed pilot. See also the [executive PDF](work/handover_rl/desk/sequence/meeting/Research.pdf) and [technical supplement](work/handover_rl/desk/sequence/meeting/Technical-Research.pdf). The archived outputs support replay without new inference.
+The [seven presentation slides](https://retinapeg.github.io/workflow-lab-demo/Workflow-Lab.pptx?edition=slides-20261229) follow the main findings through to the proposed pilot. See also the [research summary](https://retinapeg.github.io/workflow-lab-demo/Research.pdf?edition=decision-20261229) and [technical supplement](https://retinapeg.github.io/workflow-lab-demo/Technical-Research.pdf). The archived outputs support replay without new inference.
 
 | Experiment | Original records and controls |
 |---|---|
