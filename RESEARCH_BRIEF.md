@@ -13,12 +13,12 @@ I then compared review policies and complete workflows. Four single models match
 
 - **§§2–3** give the business questions and experiment register in chronological order. Each row links a question, design and control to its measured outcome, limitation and next decision.
 - **§§4–7** explain the models, held-out tests, review, multistep results and costs. **§§8–10** cover commercial implications, caveats and original evidence paths.
-- **§11** includes the proposed pilot, the further research question, nine technical topics, references, the numerical archive and **How an AI agent can reconstruct and visualise these results**. Topic numbers 01–09 are distinct from experiment IDs E01–E27 and dataset IDs 1–8.
+- **§11** includes the proposed pilot, the further research question, nine technical topics, references, the numerical archive and **How an AI agent can reconstruct and visualise these results**. Topic numbers 01–09 are distinct from the 29 entries in the experiment register (E01–E27, including E19a and E19b) and dataset IDs 1–8.
 - Counts are recorded unless labelled as derived, simulated, projected or proposed. Staff referrals count decisions to refer. Nobody timed a human reviewer. Fixed-rate USD estimates are separate from proposed GBP budgets. Links to source files are optional for the aggregate analysis.
 
 ### Questions you can ask your AI assistant
 
-1. Can you explain the experiments chronologically in five minutes?
+1. Can you walk through the research in order, explaining the question, test, result and reasoning behind each next step, then sum up the findings in three short paragraphs?
 2. Which five findings matter most commercially?
 3. Can you plot the three specialists before and after rewording?
 4. How could the best laboratory score coexist with so many incorrect approvals?
@@ -45,7 +45,7 @@ I designed the comparisons and used AI assistance for implementation and analysi
 
 ## 3. Chronological research development
 
-The [saved milestones](work/handover_rl/transfer/results/timeline.json), protocols and outputs establish the broad sequence. Some studies overlapped. IDs follow the research questions within each phase. Related rows often reuse cases. A rewrite, another training seed or another model does not create an independent case. Unless specified, a score counts exact decisions.
+The [saved milestones](work/handover_rl/transfer/results/timeline.json), protocols and outputs establish the broad sequence. Some studies overlapped. IDs follow the research questions within each phase. After the four phases, §11 revisits E04–E05 using information theory and sets out a proposed test of evidence versus computation. That analysis uses the existing decisions. Related rows often reuse cases. A rewrite, another training seed or another model does not create an independent case. Unless specified, a score counts exact decisions.
 
 ### 27 December · From finishing a job to recognising proof
 
@@ -215,7 +215,7 @@ Across all 16 systems the spread between the highest and lowest estimated infere
 
 ## 10. Reproducibility and evidence map
 
-Use the [interactive lab](https://retinapeg.github.io/workflow-lab-demo/) for public replays, individual decisions and local inference. In the full repository, paths below are relative to its root. Under [work/handover_rl/](work/handover_rl/) the prefix **desk/** contains the later experiments. The [presentation and speaker notes](work/handover_rl/desk/sequence/meeting/Workflow-Lab.pptx) follow §§2, 4, 5, 6, 7 and 11. See also the [executive PDF](work/handover_rl/desk/sequence/meeting/Research.pdf) and [technical supplement](work/handover_rl/desk/sequence/meeting/Technical-Research.pdf). Preserve originals and use saved records before considering fresh inference.
+Use the [interactive lab](https://retinapeg.github.io/workflow-lab-demo/) for public replays, individual decisions and local inference. In the full repository, paths below are relative to its root. Under [work/handover_rl/](work/handover_rl/) the prefix **desk/** contains the later experiments. The [seven presentation slides](https://retinapeg.github.io/workflow-lab-demo/Workflow-Lab.pptx?edition=slides-20261229) follow §§2, 4, 5, 6, 7 and 11. See also the [executive PDF](work/handover_rl/desk/sequence/meeting/Research.pdf) and [technical supplement](work/handover_rl/desk/sequence/meeting/Technical-Research.pdf). Preserve originals and use saved records before considering fresh inference.
 
 | Claim | Inputs, code and observations |
 |---|---|
