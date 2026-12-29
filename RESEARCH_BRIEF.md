@@ -1,5 +1,20 @@
 # What is the cheapest way to complete a workflow reliably?
 
+**Four workflows · 48 synthetic cases · 16 systems**
+
+I tested single models, model teams and a two-model handover on the same 12 cases per workflow. Each system chose between two records. Later steps used its choice, even when it picked the wrong one.
+
+| Workflow | Step 1 · Select the record | Step 2 · Check for a reason to stop | Step 3 · Verify and decide |
+|---|---|---|---|
+| **NHS GP handover** | Find the current request to follow up a test result. | Check who accepted responsibility. Return the request if they declined or withdrew. | Confirm who still owned the task at the deadline. Refer unresolved cases to staff. |
+| **University invoices** | Match the invoice to the correct purchase order. | Return the invoice if its net amount exceeds the remaining order balance. | Reconcile receipts, reversals and earlier invoices. Send for manual review, return or flag a dispute. |
+| **Scientific replication** | Identify the requested simulation run. | Reject the run if its recorded settings breach a requirement. | Check the latest archived result against the stated tolerance. Report a pass, failure or need for review. |
+| **NHS discharge pharmacy** | Find the current take-home prescription. | Return it to pharmacy if pharmacist verification is outstanding or withdrawn. | Count unreserved packs of the right type and verify the final sign-off. Flag readiness, delay or urgent review. |
+
+**Why the first step mattered.** In pharmacy case 403, Qwen chose a cancelled prescription. Haiku returned it before checking stock. The current prescription needed two packs. All three on the shelf were reserved, so the right action was urgent human review.
+
+**What counted as a pass.** Every required decision had to be correct, including the source cited at step 3. Of 48 cases, eight had a clear reason to stop at step 2 and software referred eight more to staff when a register was unavailable. The other 32 required all three steps. A perfect run covered **128 decisions**.
+
 **Workflow Lab** · Synthetic studies, 27–28 December 2026 · Updated 29 December 2026
 
 ## Suggested Executive Briefing
@@ -8,7 +23,7 @@
 
 ### 1. Executive summary
 
-I investigated where AI could reduce work in NHS operations, university administration and scientific research. I started with three questions. Had a team accepted a GP handover? Had an invoice already been paid? Had a simulation reproduced a result?
+I investigated where AI could reduce work in NHS operations, university administration and scientific research. In each area I asked what evidence a system needed to finish a task safely and when it should ask a person.
 
 I trained six small models. All six lost accuracy when the same facts were reworded. In a separate test of 16 systems, Terra 6.1 was the cheapest to score 48/48 at the assumed token prices. That score included 17 referrals to staff. We did not measure subsequent resolution.
 
@@ -16,7 +31,7 @@ I recommend a trial on one university invoice queue. Finance would retain paymen
 
 ### 2. Key deliverables
 
-- **Workflow tests.** Synthetic case generators with separate answer keys, paired rewrites and withheld tasks. The multistep test follows GP handovers, discharge prescriptions, invoices and scientific replication from record selection to a final action.
+- **Workflow tests.** Synthetic case generators with separate answer keys, paired rewrites and withheld tasks. The multistep tests recorded where each case first went wrong. [Workflow evidence](#a5-complete-workflows-and-costs)
 - **Trained models.** Three specialist adapters on a pretrained Qwen model and three tiny transformers trained from scratch. Each business area had one of each. [Training and controls](#a2-specialist-models)
 - **Evaluation and costs.** Recorded decisions from rules, individual models and teams, with comparisons of escalation, self-review and peer review. Token estimates and illustrative error costs are separate. [Review policies](#a4-review-policies) · [Complete workflows](#a5-complete-workflows-and-costs)
 - **Research materials.** [Interactive lab](https://retinapeg.github.io/workflow-lab-demo/) · [Executive PDF](https://retinapeg.github.io/workflow-lab-demo/Research.pdf?edition=executive-20261228b) · [Seven slides](https://retinapeg.github.io/workflow-lab-demo/Workflow-Lab.pptx?edition=slides-20261229) · [Technical supplement](https://retinapeg.github.io/workflow-lab-demo/Technical-Research.pdf) · [Embedded datasets and plotting code](#c-data-and-charts)
