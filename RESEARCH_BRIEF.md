@@ -1,22 +1,33 @@
 # What is the cheapest way to complete a workflow reliably?
 
-**Workflow Lab · Independent research brief · 27–28 December 2026**  
-Synthetic cases throughout. This file includes the aggregate observations, calculations and plotting code. Access to the full repository is only needed for deeper checks such as inspecting individual prompts, rescoring raw records or retraining the models.
+**Workflow Lab** · Synthetic studies, 27–28 December 2026 · Updated 29 December 2026
 
-## 1. Executive summary
+## 1. Read this first
 
-I tested three decisions that can hold up work. Has a GP handover been accepted, has an invoice been paid and has a scientific result been reproduced? I trained separate specialists, rewrote the same facts and introduced unfamiliar tasks. The best model on unseen laboratory receipts got 200 of 384 decisions right but approved 121 of 288 ineligible records. Removing a courier statement cut false approvals to 82 and increased referrals to staff from 91 to 155.
+I was asked where AI could improve NHS operations, university administration and scientific research. I chose three decisions that need proof. Has someone accepted a GP handover? Has an invoice already been paid? Did a simulation reproduce a result?
 
-I then compared review policies and complete workflows. Four single models matched all three teams on 48 cases. A single model had the lowest estimated inference cost among perfect scores, but the test did not measure labour or real losses. Before buying more compute, check whether the system lacks evidence or fails to use it. The next test would vary evidence and computation separately and measure the cost per safely completed case.
+I trained three specialists on the same pretrained Qwen model and three tiny transformers from scratch. I tested unfamiliar wording, missing evidence and complete workflows. On unfamiliar laboratory receipts, the highest-scoring specialist approved 121 of 288 ineligible cases. Four individual frontier models and three teams each got all 48 multistep cases right, including 17 referrals.
 
-### Contents for independent review
+I’d start with one university invoice queue. Your team could compare a rule and a specialist against the ledger while finance retains payment authority. Measure errors, delays and staff time before deciding whether better evidence or more computing power is worth buying.
 
-- **§§2–3** give the business questions and experiment register in chronological order. Each row links a question, design and control to its measured outcome, limitation and next decision.
-- **§§4–7** explain the models, held-out tests, review, multistep results and costs. **§§8–10** cover commercial implications, caveats and original evidence paths.
-- **§11** includes the proposed pilot, the further research question, nine technical topics, references, the numerical archive and **How an AI agent can reconstruct and visualise these results**. Topic numbers 01–09 are distinct from the 29 entries in the experiment register (E01–E27, including E19a and E19b) and dataset IDs 1–8.
-- Counts are recorded unless labelled as derived, simulated, projected or proposed. Staff referrals count decisions to refer. Nobody timed a human reviewer. Fixed-rate USD estimates are separate from proposed GBP budgets. Links to source files are optional for the aggregate analysis.
+## 2. Five headline discoveries
+
+- **Wording changed decisions.** The GP specialist fell from 192/192 to 64/192 correct after a rewrite. Test on language staff actually use. [E02–E03](#phase-1-proof-of-completion)
+- **One sentence changed referrals.** Omitting a courier statement cut false approvals from 121 to 82 out of 288 but added 64 staff referrals. Measure the cost of those referrals before changing the input. [E04–E05](#phase-1-proof-of-completion)
+- **Equal accuracy hid different risks.** Two review policies both scored 12/24. Checking proposed closures first left three wrong closures versus six in one random draw. Decide which errors matter most. [E20](#phase-4-review-and-whole-workflows)
+- **Teams tied with individual models.** Four solo models and three teams scored 48/48. Terra 6.1 had the lowest estimated token cost among them at USD 0.02399. Test harder cases before paying for peers. [E24–E26](#phase-4-review-and-whole-workflows)
+- **Errors accumulated.** In a separate simulation, 97.2% of GP checks were correct but only 41.2% of paths passed all 32 checks. Track whole cases and recovery. [E27](#phase-4-review-and-whole-workflows)
+
+[Research journey](#3-the-research-journey) · [Commercial implications](#4-commercial-implications) · [Further research](#5-further-research) · [Technical appendices](#6-technical-appendices)
 
 ### Questions you can ask your AI assistant
+
+1. Which decisions failed even though the required evidence was available?
+2. Can you plot the cost of completing 46 versus 48 cases, then explain what those prices exclude?
+3. What would change your recommendation for a first pilot?
+
+<details>
+<summary>More questions about the evidence, costs and next steps</summary>
 
 1. Can you walk through the research in order, explaining the question, test, result and reasoning behind each next step, then sum up the findings in three short paragraphs?
 2. Which five findings matter most commercially?
@@ -33,7 +44,350 @@ I then compared review policies and complete workflows. Four single models match
 13. What evidence should an organisation begin collecting now?
 14. How could we compare the economic value of more compute with the value of more information?
 
-## 2. Original business context
+</details>
+
+## 3. The research journey
+
+I designed the comparisons and used AI assistance for implementation and analysis. I built synthetic workflows so I could compare what a model saw with an independently recorded outcome.
+
+The [saved milestones](work/handover_rl/transfer/results/timeline.json), protocols and results establish four phases. Some studies overlapped. Each **Next** bullet explains the logical link to the next question. The IDs preserve the original order within each phase.
+
+In the four-workflow test, 17 of the 48 correct paths ended in referral to staff. The score credits the decision to stop. It cannot tell us whether anyone resolved the case.
+
+**Reading the evidence** · Recorded counts describe synthetic cases. Simulations use specified assumptions. Reanalyses and price estimates use existing records. Proposals have no measured outcome. Rewording a case or scoring it again does not create an independent observation.
+
+[Study designs](#a-study-designs-and-results) · [Original source paths](#d-reproducibility-and-sources) · [Data and charts](#c-data-and-charts)
+
+### Phase 1. Proof of completion
+
+**27 December · E01–E05**  
+A system can report a job as complete after handing it to someone else. I started by checking who did the work, then asked what evidence the model needed to close a case.
+
+<details>
+<summary>E01–E05 · Handover, specialist training and transfer to laboratory receipts</summary>
+
+#### E01 · Who finished the job
+
+- **Question** How much work did the model finish without help?
+- **Method** A decision layer on fixed Qwen features handled the same 240 jobs in two wordings, with 14 distinct opening messages per wording.
+- **Result** Unaided completions fell from 180 to 40. A simulated colleague handled 180 of the 220 jobs resolved after rewriting.
+- **Interpretation** Help was instant and always correct. Jobs 11 and 17 looked identical until a register check revealed refusal versus acceptance.
+- **Next** Could a specialist recognise proof without handing so much work to someone else?
+
+#### E02 · Three specialist models
+
+- **Question** Would a specialist apply the same rule after a rewrite?
+- **Method** I trained a separate Qwen adapter on 768 examples per domain. I tested 48 groups of four cases twice per domain, with unadapted Qwen as a control.
+- **Result** Out of 192 per task, correct GP decisions fell from 192 to 64, invoice decisions from 192 to 92 and replication decisions from 177 to 58.
+- **Interpretation** Success on familiar wording overstated reliability on these rewrites.
+- **Next** Which errors would let work proceed without proof?
+
+#### E03 · GP approvals without proof
+
+- **Question** Did the rewrite change the risk of a false approval?
+- **Method** I counted approvals on E02’s 144 ineligible GP records, holding facts and model fixed.
+- **Result** False approvals rose from 0 to 71. The “Handoff” wording accounted for 64. Masking digits made 116/192 familiar records match training text.
+- **Interpretation** Several cues changed together. These results cannot isolate which cue mattered.
+- **Next** Would the adapter transfer to a new task with a similar evidence requirement?
+
+#### E04 · The wrong sample
+
+- **Question** Could a specialist distinguish collection from confirmed receipt?
+- **Method** I froze the weights before generating 96 laboratory samples with four endings each. Three specialists and base Qwen saw the same 384 records.
+- **Result** Correct decisions totalled 200 for GP, 104 for invoices, 148 for physics and 89 for base Qwen. GP approved 121/288 ineligible cases, including 40/48 with mismatched IDs.
+- **Interpretation** The highest scorer made the most false approvals. The GP task supplied a match flag. Laboratory receipts required comparing IDs.
+- **Next** Did mentioning collection distract the model from checking the receipt?
+
+#### E05 · Removing the courier sentence
+
+- **Question** What changed when the courier sentence disappeared?
+- **Method** I compared two versions of every E04 record. Only the sentence changed. Collection, eligibility, weights and required action stayed fixed.
+- **Result** The GP specialist went from 200 to 233 correct decisions out of 384. Valid approvals rose from 75 to 86/96. False approvals fell from 121 to 82/288. Removing the sentence fixed 54 decisions and broke 21.
+- **Interpretation** Referrals rose from 91 to 155. Token sequences changed, so the mechanism remains unknown.
+- **Next** Could training discourage false approvals while preserving valid ones?
+
+</details>
+
+### Phase 2. Training and review
+
+**Overnight, 27–28 December · E06–E10**  
+The receipt errors suggested several possible remedies. I changed training penalties, directed scarce reviews to uncertain cases and tested longer answers. A separate simulation asked what happens when the system can choose its next measurement.
+
+<details>
+<summary>E06–E10 · Penalties, scarce reviews, token limits and measurement choice</summary>
+
+#### E06 · Penalising unsupported approvals
+
+- **Question** Could a training penalty make the specialists more selective?
+- **Method** I compared 128 supervised updates with 128 reward updates per adapter. Correct actions earned 10 points, false approvals lost 20 and others scored 0. The test covered 18 groups of four across three domains.
+- **Result** Original and further supervised models each scored 23/72, with 26/54 false and 10/18 valid approvals. Reward seeds 11, 29 and 47 scored 24, 23 and 25. False approvals numbered 13, 8 and 11. Valid approvals numbered 7, 4 and 7.
+- **Interpretation** Both types of approval fell on the same test cases.
+- **Next** What if rejecting valid work also carried a penalty?
+
+#### E07 · Penalising false rejections
+
+- **Question** Would a second penalty protect valid work?
+- **Method** In paired Qwen adapter training, I changed only the false rejection penalty from 0 to −20. Each domain used 16 new groups of four across 20 seeds.
+- **Result** Correct physics decisions rose from 430 to 598/1,280 presentations. False approvals rose from 6 to 305/960.
+- **Interpretation** The trade-off varied by domain. The reward points had no measured cash value.
+- **Next** Could a second reviewer resolve uncertainty without retraining?
+
+#### E08 · Allocating scarce reviews
+
+- **Question** Which decisions should get a second opinion?
+- **Method** I replayed a hosted reviewer’s saved answers on E06. I replaced the six lowest-scoring decisions per domain and compared this with uniform selection and full review.
+- **Result** Local decisions scored 23/72, targeted review 38/72 and full hosted review 72/72. Uniform selection gave 35.25 correct in expectation.
+- **Interpretation** The reviewer saw written rules and batched context. Replay assumes the batch does not change its answers. E20 tests fresh selections.
+- **Next** Could extra computation alone improve the same decisions?
+
+#### E09 · Longer answers
+
+- **Question** Did allowing more output tokens help?
+- **Method** I replayed Qwen3‑1.7B generations for E06’s 72 cases at limits of 256, 512 and 1,024 tokens with the same written rules and thinking off or on.
+- **Result** With thinking off, all three limits scored 22/72. With it on, scores were 0, 1 and 10. Even at 1,024 tokens, 52 responses were unavailable or invalid.
+- **Interpretation** The limits reused generations. Incomplete outputs make reasoning quality difficult to assess.
+- **Next** What if the system could choose which fact to observe next?
+
+#### E10 · Choosing a measurement
+
+- **Question** Which measurement was worth buying?
+- **Method** A Bayesian simulation used eight measurements per trial, 1,600 paired trials, four oscillator laws and two calibrations. I varied measurement selection while fixing the prior, noise model and decision rule.
+- **Result** Adaptive information gain identified the law on 1,269 trials. Repeating the initially best setting scored 1,244, sweeping 1,015 and random sampling 1,023.
+- **Interpretation** The closed set tested experimental design with known noise and equal costs.
+- **Next** What could very small models extract when the available text was fixed?
+
+</details>
+
+### Phase 3. Small models and missing evidence
+
+**28 December · E11–E18**  
+I trained much smaller models and tested what they could read. The next studies separated unfamiliar language from missing facts. A stock record, for example, can show zero issues both when nobody asked and when no stock was available.
+
+<details>
+<summary>E11–E14 · Tiny transformers, optics, glossary and verification</summary>
+
+#### E11 · Training from scratch
+
+- **Question** Could tiny models match the Qwen specialists?
+- **Method** I trained three four-head transformers from random weights on 768 records each. Both approaches saw two wordings of 36 new groups of four per domain across three seeds.
+- **Result** Out of 144, tiny GP, invoice and physics scores changed from 140 to 47, 112 to 69 and 131 to 69. Adapted Qwen changed from 127 to 106, 131 to 93 and 100 to 74.
+- **Interpretation** Size, pretraining and implementation differed. The GP wording loss also varied between the two tests.
+- **Next** Could a GP model apply an unfamiliar optics rule?
+
+#### E12 · Optics transfer
+
+- **Question** Would a handover model know when to check a filter angle?
+- **Method** Base and GP-adapted Qwen saw a locked test of 24 groups of four optics records. The tiny GP model later saw the same 96 cases.
+- **Result** Base Qwen got 24 right, adapted Qwen 30 and tiny GP 24. The tiny model always chose to check the log and mapped 3,260/3,654 tokens to the unknown symbol.
+- **Interpretation** Only the first comparison was blind. Vocabulary coverage and the decision rule changed together.
+- **Next** Could a glossary restore a useful distinction?
+
+#### E13 · The glossary
+
+- **Question** Would a glossary work for independent writers?
+- **Method** I tested the same tiny models on original and mapped text in 100 template batches of 144. Three writers also described five groups of four situations, giving 60 new descriptions.
+- **Result** Template scores rose from 6,268 to 13,784/14,400. Writer scores stayed at 28/60. In separate controls, punctuation and case cleanup left scores at 1,877/4,320.
+- **Interpretation** The template improvement did not carry over to these writers.
+- **Next** Could a verification step catch mistakes that rewriting missed?
+
+#### E14 · Selecting approvals for verification
+
+- **Question** Which approvals should receive scarce checks?
+- **Method** I simulated 12 checks per 48 rewritten cases per domain over 100 matched seeds. I compared tiny-model rankings with uniform selection using perfect and corrupted checks.
+- **Result** With perfect checks, prioritising weak approvals yielded 12,632/14,400 correct release or hold decisions against 11,072.25 expected at random. At 25% simulated reversals the targeted score fell to 11,767.
+- **Interpretation** The binary result depended on the assumed reliability of the source.
+- **Next** What if a process loses its proof of completion altogether?
+
+</details>
+
+<details>
+<summary>E15–E18 · Restarting work, forecasting demand and deciding when to stop</summary>
+
+#### E15 · Restarting interrupted work
+
+- **Question** Can the system resume without sending an order twice?
+- **Method** I compared sent and unsent versions of 12 orders with matching, missing or unrelated receipts. I scored both actions per order and whether the system deferred appropriately.
+- **Result** With matching proof, Astra and the rule each resolved 12/12 pairs. Qwen3 scored 12/24 individual states and 0/12 pairs.
+- **Interpretation** Without proof the histories can look identical. A referral transfers work to staff.
+- **Next** Could missing events also distort a demand forecast?
+
+#### E16 · Demand during shortages
+
+- **Question** Do packs issued reveal how many packs people wanted?
+- **Method** I compared same-weekday averages of issues and verified first requests across 100 seeds, four profiles and four weekly forecasts, with and without supply limits.
+- **Result** Under constraints, using requests with 28 days of history cut weekly mean absolute error from 7.71 to 4.37 packs. With 200 days of requests the error was 12.63.
+- **Interpretation** A designed demand jump favoured recent data. Longer histories helped three profiles.
+- **Next** Could a register recover the requests missing from dispensing records?
+
+#### E17 · Looking up missing requests
+
+- **Question** How much of the register was needed?
+- **Method** Astra and Fable saw 12 histories in one batch per condition. I compared issues alone, the full 40-row register and four matching rows against a table join.
+- **Result** Both models matched the rule on all 12 each time. Either register view raised recoverable totals from four to eight. Stopping on the remaining four was correct.
+- **Interpretation** A structured lookup sufficed here.
+- **Next** Could a missing field trigger a guess or hide an urgent alert?
+
+#### E18 · Stopping without losing an alert
+
+- **Question** Could the system stop an unsupported forecast and still flag urgent work?
+- **Method** Across six levels I removed one required fact from each of 48 complete records. Four batches of 24 compared a rule, Astra and Fable, including self-review and peer review.
+- **Result** Each policy scored 96/96, including 48 required stops. None missed a blocked priority flag.
+- **Interpretation** Priority evidence stayed visible. Explicit instructions and perfect initial scores left no measurable review gain.
+- **Next** Would sharing drafts help when people held different evidence?
+
+</details>
+
+### Phase 4. Review and whole workflows
+
+**28 December · E19, E19a, E19b and E20–E27**  
+I separated exchanging proposals, dividing work and voting. I then compared rules and reviewers, followed decisions through whole cases and priced the observed runs. E27 asks a separate question about length.
+
+<details>
+<summary>E19–E19b · Shared evidence, split queues and voting</summary>
+
+#### E19 · Exchanging proposals
+
+- **Question** Could two models improve each other’s stock decisions?
+- **Method** Astra and Fable each decided 12 pairs of stock cases and then reviewed both drafts. A separate order divided the evidence between two cards.
+- **Result** Both scored 24/24 before and after review. Neither could settle the separate order alone from one card. Both found 50 after exchanging details or seeing both cards.
+- **Interpretation** That example shows complementary evidence. It cannot isolate the contribution of a particular peer.
+- **Next** What if workers simply split the queue?
+
+#### E19a · Dividing the queue
+
+- **Question** Would splitting work preserve accuracy?
+- **Method** I screened 85 solo and split configurations on the same 24 stock decisions. I retested Astra, Terra and their split on four new blocks of 24.
+- **Result** Each solo scored 96/96. The split scored 95/96. A later queue recorded 20 completions, two infrastructure failures and 25 unstarted pairs.
+- **Interpretation** Missing runs carry no score. Machine load prevents a defensible speed ranking.
+- **Next** Could voting protect priority requests?
+
+#### E19b · Voting on discharge requests
+
+- **Question** How did voting compare with allocating separate requests?
+- **Method** I compared Haiku alone, disjoint assignments and votes on 24 discharge requests phrased twice, with six priority requests per wording. Workers exchanged no proposals.
+- **Result** Haiku alone and four voters each scored 48/48. Three and four split workers scored 47/48 and 41/48 respectively. Each split missed one of 12 priority presentations.
+- **Interpretation** One missed priority request could outweigh several ordinary errors.
+- **Next** Where should limited reviews go?
+
+</details>
+
+<details>
+<summary>E20–E23 · Reviewing risky cases and resolving conflicting records</summary>
+
+#### E20 · Selecting cases for GP review
+
+- **Question** Could six reviews prevent unsafe closures?
+- **Method** I used six fresh groups of four GP cases. Haiku saw six random notes or the six lowest-scoring proposed closures, without Qwen’s answers. I also tested full review.
+- **Result** Both selective policies scored 12/24. Wrong closures fell from 6 to 3 of 18 while staff referrals rose from 5 to 8. Full review in four batches of six scored 19/24 with zero wrong closures and 11 referrals.
+- **Interpretation** Each selection ran once. Full review cost less than those two policies under the [illustrative assumptions](#a4-review-policies).
+- **Next** Would a rule suffice if the facts were already available?
+
+#### E21 · Rules with trusted fields
+
+- **Question** Could a rule decide which GP cases to close?
+- **Method** I reused E20’s cases and answer key. The rule received structured facts. GP-adapted Qwen and Haiku read prose.
+- **Result** The rule scored 24/24 and Qwen 10/24. Haiku scored 18/24 in a single batch and 19/24 in four.
+- **Interpretation** The rule had privileged inputs. Extracting those fields reliably carries a separate cost.
+- **Next** Could rules also interpret conflicting written evidence?
+
+#### E22 · Contradictory records
+
+- **Question** Who could resolve conflicting entries and cite the right source?
+- **Method** I tested two versions of 24 case families at levels 2–4. I compared hosted models with original rules and rules revised using the other writer’s examples.
+- **Result** Revised rules raised the score from 45 to 47/48. Haiku, Astra and Fable each scored 48/48.
+- **Interpretation** Software had already filtered identifiers, senders and times.
+- **Next** Could readers keep two tasks apart within a single message?
+
+#### E23 · Two decisions in one message
+
+- **Question** Which task had the sender accepted?
+- **Method** I scored both decisions jointly on 24 contrasting messages from two writers. I excluded controls in which both tasks had the same status.
+- **Result** Original rules scored 16/24, revised rules 19, Haiku 23 and Astra and Fable 24 each. Haiku swapped outcomes once. Neither order check repeated that miss.
+- **Interpretation** Reordering familiar notes cannot establish the cause.
+- **Next** How far could a wrong identifier carry through a workflow?
+
+</details>
+
+<details>
+<summary>E24–E27 · Error propagation, peer review, inference costs and workflow length</summary>
+
+#### E24 · Following the wrong record
+
+- **Question** Could Haiku recover from Qwen choosing the wrong record?
+- **Method** Four shared batches of 12 compared unadapted Qwen followed by Haiku with two hosted solos and three teams. Each subsequent step used the selected record.
+- **Result** Qwen always picked A. Intake scored 25/48, final routing 30/48 and whole paths 24/48. All five hosted systems scored 48/48. Pharmacy case 403 stopped on a cancelled order before the stock check.
+- **Interpretation** A route can look right for the wrong record. One weak selector tells us little about routing in general.
+- **Next** Did the teams contribute distinct corrections?
+
+#### E25 · What a peer added
+
+- **Question** Did another model improve on self-review?
+- **Method** Across 128 matched steps in 12 batches, new lead calls reviewed peer drafts or copies of the lead’s own draft. Only the peer path advanced.
+- **Result** Astra with Fable gained one correct decision and lost none. Only one of 12 review prompt pairs differed. Separate solo Astra and Sol 6.2 answers matched Fable’s proposals on 128/128 decisions. The larger teams gained zero.
+- **Interpretation** Repeating one draft leaves the value of another independent attempt untested.
+- **Next** Could a cheaper single model match the teams?
+
+#### E26 · Pricing complete cases
+
+- **Question** What was the lowest estimated token cost for a perfect run?
+- **Method** I added ten solo models to E24’s comparison on the same 48 cases. Only Haiku and Terra ran again.
+- **Result** Four hosted solos and three teams scored 48/48. Terra 6.1 cost least among perfect runs at USD 0.02399. The Haiku alias scored 46/48 at USD 0.01207. Both scores repeated.
+- **Interpretation** Estimates depend on usage and assumed rates. Haiku’s version was unverified. Ties cannot locate a general capability threshold.
+- **Next** A separate simulation asked how workflow length affects reliability.
+
+#### E27 · Surviving 32 checks
+
+- **Question** How often did an entire path stay correct?
+- **Method** I simulated 1,000 matched batches of 12 paths per condition using frozen tiny models. I compared individual checks with error-free paths of increasing length.
+- **Result** Familiar GP wording gave 373,228/384,000 correct checks (97.2%). Of 12,000 paths, 6,138 survived 24 checks (51.15%) and 4,943 survived 32 (41.2%, batch Monte Carlo standard error 0.45 percentage points).
+- **Interpretation** Later checks followed the reference even after mistakes. No repair was possible. Raising a step rate to the 32nd power assumes independent, equally reliable steps.
+- **Next** A pilot would need to measure recovery and staff effort. The later reanalysis asks when better evidence might avert the first mistake.
+
+</details>
+
+### Later analysis of the courier test
+
+I returned to the saved E04–E05 decisions. How much did an approval tell us about eligibility? The GP model’s binary decision carried **0.074078 bits** with the statement and **0.221829 bits** without it.
+
+That increase describes how well an approval distinguished eligible from ineligible cases. It does not tell us what the extra referrals cost. The calculation uses the original records. [See the calculation and its limits](#b4-the-courier-comparison).
+
+## 4. Commercial implications
+
+**First pilot · one university invoice queue.** Run the comparison alongside finance staff. They keep payment authority. The tests used synthetic cases, so actual savings are unknown.
+
+- **Define failure first.** Agree which errors are unacceptable. Stop the pilot on one serious false clearance.
+- **Capture what staff knew.** With permission, record the evidence available at each step, source and time, action, exception, correction, reviewer effort and verified ledger outcome. Keep later evidence out of earlier decisions.
+- **Compare like with like.** Test the current process, a deterministic rule and a specialist on the same unseen invoices. Account for the cost of extracting trusted fields and the time staff spend checking them.
+- **Measure the whole job.** Count duplicate releases, missed invoices, delays, rework, reviewer checks and cost per correctly completed case. Follow referrals through to resolution.
+- **Invest where the failures occur.** If evidence is missing, test a lookup. If it is present but overlooked, test clearer records or specialist training. Compare additional reasoning or peer review only on the remaining difficult cases.
+
+[Review policies and assumed costs](#a4-review-policies) · [Model costs](#a5-complete-workflows-and-costs) · [Pilot design and limitations](#a6-pilot-and-limitations)
+
+## 5. Further research
+
+**Which buys more reliable decisions per pound, a better observation or more computation?** The tests below are proposals. The mathematical tools are established. Their value for a particular organisation remains to be tested.
+
+- **Bayesian reliability.** Measure how often real cases qualify and how that changes the chance that an approval is justified. [B2](#b2-bayesian-reliability)
+- **Information theory.** Compare uncertainty before and after an observation. Check whether the answer changes when wording and identifier matching vary independently. [B3–B5](#b3-entropy-and-mutual-information)
+- **Usable information.** Test which available facts different model families can exploit with a fixed budget. [B6](#b6-usable-information)
+- **History and hidden variables.** Reconstruct the state of a job from time-stamped events. Test whether a missing acknowledgement hides a completed action or a missed one. [B7](#b7-reconstructing-organisational-state)
+- **Historical datasets.** Assess a permitted sample for verified outcomes, undocumented staff actions and selection bias before buying data. Compare it with collecting new events prospectively. [B7](#b7-reconstructing-organisational-state)
+- **Evidence and computation.** Cross five information conditions with five systems. Separately vary inference effort with model weights fixed. All 25 combinations remain unmeasured. [B8](#b8-the-proposed-experiment)
+- **Economic value.** Compare the cost of a query, a retry and expert review against the expected losses each could avoid. Apply safety limits before comparing prices. [B9](#b9-economic-value)
+- **Transfer and oversight.** Test on a second organisation, compare self-review against independent attempts and peers, and evaluate locally controlled NHS workflows with human checks. [A6](#a6-pilot-and-limitations)
+
+## 6. Technical appendices
+
+[Study designs and results](#a-study-designs-and-results) · [Mathematics](#b-mathematical-derivations) · [Datasets and charts](#c-data-and-charts) · [Sources](#d-reproducibility-and-sources)
+
+This file contains the aggregate evidence and plotting code. The repository is needed to inspect original prompts, rescore individual records or retrain the models. In a plain-text reader, search for an experiment ID, appendix heading or dataset number.
+
+### A. Study designs and results
+
+#### A1. Business questions
+
+<details>
+<summary>Three operational decisions, their answer keys and what the proxies leave out</summary>
 
 | Area | Question translated into a test | What the proxy misses |
 |---|---|---|
@@ -41,64 +395,20 @@ I then compared review policies and complete workflows. Four single models match
 | University operational efficiency | First, act on a supplied amount comparison and payment status. Later, match the order and reconcile earlier payments or reversals. | Real ledgers, supplier disputes, fraud and approval authority. |
 | Scientific research and discovery | Verify simulation settings and decide whether an oscillator period reproduced the reference within 1%. Separately, choose informative measurements. | Replication and experimental design cover only parts of discovery. The simulator supplies the physics and answer key. |
 
-I designed the comparisons and used AI assistance for implementation and analysis. The simulator stores the world state and correct action separately from the observation. For the early four-action tasks, **A** means accept, **B** reject, **C** check an available source and **D** ask a person. A correct referral ends the scored task. It does not mean anybody subsequently resolved it.
+I designed the comparisons and used AI assistance for implementation and analysis. The simulator stores the world state and correct action separately from the observation. For the early four-action tasks, **A** means accept, **B** reject, **C** check an available source and **D** ask a person.
 
-## 3. Chronological research development
+A correct referral ends the scored task. It does not mean anybody subsequently resolved it.
 
-The [saved milestones](work/handover_rl/transfer/results/timeline.json), protocols and outputs establish the broad sequence. Some studies overlapped. IDs follow the research questions within each phase. After the four phases, §11 revisits E04–E05 using information theory and sets out a proposed test of evidence versus computation. That analysis uses the existing decisions. Related rows often reuse cases. A rewrite, another training seed or another model does not create an independent case. Unless specified, a score counts exact decisions.
+</details>
 
-### 27 December · From finishing a job to recognising proof
+#### A2. Specialist models
 
-| ID and question | Cases, method and comparison | Outcome | Operational meaning, limit and next question |
-|---|---|---|---|
-| E01 · [Who finished the job?](work/handover_rl/results/cost2_reworded.csv) | A decision layer on fixed Qwen features saw 240 jobs with 14 distinct opening messages per wording. Compare [familiar](work/handover_rl/results/cost2_same.csv) and rewritten text. | Autonomous completions fell from 180 to 40. Of 220 resolved after rewriting, a perfect simulated colleague handled 180. Jobs 11 and 17 looked identical until a register check revealed refusal versus acceptance. | Count staff work separately. The simulator supplied instant help. Could specialists recognise evidence unaided? |
-| E02 · [Can specialists learn each rule?](work/handover_rl/transfer/protocol.json) | Train one Qwen adapter per domain on 768 examples. Compare the same 48 groups × four records per domain before and after rewriting, with unadapted Qwen as a control. | GP 192 → 64, invoices 192 → 92, replication 177 → 58 correct out of 192 each. | Familiar accuracy overstated reliability after rewriting. Which errors could release work without proof? |
-| E03 · [Did wording change risk?](work/handover_rl/transfer/results/decisions.csv) | Recount approvals on E02’s 144 ineligible GP records, holding model and facts fixed. | False approvals rose from 0 to 71. One wording accounted for 64. Masking digits matched 116/192 familiar texts to training. | Several cues changed together. Test transfer to a different task before reusing an adapter. |
-| E04 · [Can collection substitute for receipt?](work/handover_rl/transfer/data/lab_bonus.jsonl) | Freeze weights before generating 96 samples × four endings. Compare three specialists and base Qwen on the same 384 laboratory records. | GP, invoice, physics and base scored 200, 104, 148 and 89. GP approved 121/288 ineligible cases, including 40/48 wrong IDs. | The leader also made most false approvals. Matching IDs was new. Could one irrelevant sentence affect decisions? |
-| E05 · [Did the courier sentence help?](work/handover_rl/transfer/bonus.py) | Compare [both saved views](work/handover_rl/transfer/results/decisions.csv) of E04, removing only the pickup sentence. Keep collection, eligibility, model and correct action fixed. | GP rose from 200 to 233/384. Of 96 eligible cases, approvals rose from 75 to 86. False approvals fell from 121 to 82. Four-action errors fixed/broken were 54/21. | Removing redundant text helped here. Token sequences changed and the mechanism remains unknown. Could training reduce unsafe approvals without losing valid ones? |
+<details>
+<summary>Qwen adapters, tiny transformers, training controls and paired wording results</summary>
 
-### Overnight · What changed when the costs or resources changed?
+**Qwen.** I froze `mlx-community/Qwen2.5-0.5B-Instruct-4bit` and fitted a separate rank-8 LoRA adapter to the last feed-forward down projection for each domain. Each adapter trained 46,080 parameters on 768 labelled records using four-action cross-entropy, Adam and 24 passes of 16 batches of 48.
 
-| ID and question | Cases, method and comparison | Outcome | Operational meaning, limit and next question |
-|---|---|---|---|
-| E06 · [Can a penalty discourage false approvals?](work/handover_rl/overnight/results/decisions.csv) | From each adapter compare 128 supervised updates with [matched reward training](work/handover_rl/overnight/rlplan.json). Correct +10, false approval −20, otherwise 0. Test 18 groups × four across three domains. | Original and extra supervision each scored 23/72 with 26/54 false and 10/18 valid approvals. Reward seeds 11, 29, 47 scored 24, 23, 25 with 13, 8, 11 false and 7, 4, 7 valid approvals. | Fewer bad approvals came with fewer good ones on the same cases. What if rejecting valid work also costs money? |
-| E07 · [What if false rejection also costs 20 points?](work/handover_rl/rejection/totals.csv) | Change just that penalty from 0 to −20 in paired Qwen adapter training. Each domain reused 16 groups × four new cases across 20 seeds. | Physics accuracy rose from 430 to 598/1,280 presentations while false approvals rose from 6 to 305/960. | The trade-off varied by domain. The points have no measured cash value. Could a second reviewer handle uncertainty? |
-| E08 · [Where should scarce reviews go?](work/handover_rl/overnight/results/routing.json) | Replay one hosted reviewer’s saved answers on E06. Replace the six lowest-scoring decisions per domain, versus uniform choice or all records. | Local 23/72, targeted 38/72, uniform expectation 35.25, hosted 72/72. | The reviewer had written rules and batched context. Replaying answers assumes no batch effect. E20 tests fresh selections. Could additional computation alone help? |
-| E09 · [Did longer generation help?](work/handover_rl/overnight/results/budgets.csv) | On E06’s 72 cases, replay [Qwen3‑1.7B output limits](work/handover_rl/overnight/budget_plan.json) of 256, 512 and 1,024 tokens with thinking off or on. Same written rules. | Off scored 22/72 at each limit. On scored 0, 1 and 10. Even at 1,024, 52 responses were unavailable or invalid. | Limits reuse the same generations. Completion constraints obscure reasoning quality. What if the system could instead choose the next observation? |
-| E10 · [Which measurement is worth buying?](work/handover_rl/overnight/results/discovery.json) | Bayesian simulation, eight shots each on 1,600 paired trials across four oscillator laws and two calibrations. Vary measurement selection, keeping prior, noise model and decision rule fixed. | Adaptive information gain identified 1,269 laws correctly versus 1,244 repeating the initially best setting, 1,015 sweeping and 1,023 sampling randomly. | Observation choice mattered under known noise and equal costs. This closed set tests experimental design only. The next phase returned to what small models extract from fixed text. |
-
-### 28 December · Small models, transfer and missing information
-
-| ID and question | Cases, method and comparison | Outcome | Operational meaning, limit and next question |
-|---|---|---|---|
-| E11 · [Could tiny models match the adapters?](work/handover_rl/desk/three/evaluate.py) | Train three four-head transformers from scratch on 768 records each. Compare with E02 adapters on 36 new groups × four per domain across three seeds, each phrased twice. | Tiny GP, invoice and physics models scored 140 → 47, 112 → 69 and 131 → 69/144. Adapted Qwen scored 127 → 106, 131 → 93 and 100 → 74. | Size, pretraining and implementation differed. The GP wording loss varied by test. Would any GP model recognise a different decision rule? |
-| E12 · [Can the GP model read optics records?](work/handover_rl/heldout/first_predictions.json) | A separate 24 groups × four frames. Compare locked base and GP Qwen, then reuse those 96 cases for the [tiny GP decoder](work/handover_rl/desk/three/gp-optics.json). | Base 24, adapter 30, tiny 24 correct. The tiny model always chose check. It mapped 3,260/3,654 tokens to unknown. | Only the initial comparison was blind. Vocabulary loss and a new rule coincided. Could terminology mapping help? |
-| E13 · [Does a glossary travel?](work/handover_rl/desk/three/research/README.md) | Compare raw and mapped text with the same tiny models on 100 template batches of 144 and [60 new descriptions](work/handover_rl/desk/three/research/independent/results.json) of five groups × four situations from three writers. | Templates improved from 6,268 to 13,784/14,400. Writer texts stayed at 28/60. [Separate controls](work/handover_rl/desk/three/research/terminology/results.json) found punctuation and case cleanup alone unchanged at 1,877/4,320. | Mapping known phrases did not generalise to these writers. Could verification compensate? |
-| E14 · [Which approvals should be verified?](work/handover_rl/desk/three/research/review/results.json) | Simulate 12 checks per 48 rewritten cases per domain, 100 matched seeds. Compare tiny-model rankings and uniform selection under perfect and corrupted source checks. | With perfect checks, prioritising weak approvals gave 12,632/14,400 correct release/hold decisions versus 11,072.25 expected at random. At 25% simulated reversals the former fell to 11,767. | These binary results rely on an assumed source. What happens when reliable evidence disappears? |
-| E15 · [Can a job restart safely?](work/handover_rl/desk/acquisition/restart/summary.csv) | For 12 orders, compare sent and unsent states with matching, missing or unrelated receipts. Score both actions per order and appropriate deferral. | With matching proof, Astra and the rule resolved 12/12 pairs. Qwen3 got 12/24 states and 0/12 pairs. | Without matching proof, two states can look identical. A referral transfers work. Could missing events also distort demand estimates? |
-| E16 · [What was demand when stock ran out?](work/handover_rl/desk/acquisition/demand/backtest.csv) | Compare same-weekday averages of issues or verified first requests across 100 seeds × four profiles × four weekly forecasts, with and without constraints. | Under constraints, 28-day weekly mean absolute error fell from 7.71 to 4.37 packs using requests. The 200-day request window scored 12.63. | A designed jump favoured recent data. Longer history helped three profiles. Can the missing events be recovered? |
-| E17 · [How much of the register is needed?](work/handover_rl/desk/acquisition/demand/pilot/) | On 12 histories in one batch per condition, give Astra and Fable issues alone, the 40-row register or four matching rows. Compare with a table join. | Both models matched the rule on all 12 each time. Recoverable totals rose from four to eight with either register view. Remaining stops were correct. | Structured lookup sufficed here. Does withholding a field cause a guess or hide an urgent alert? |
-| E18 · [When should a forecast stop?](work/handover_rl/desk/acquisition/demand/ablation/README.md) | Across six levels, remove one required fact from each of 48 complete records. Compare rule, Astra and Fable with self and peer reviews on four batches of 24. | Each policy scored 96/96 including 48 required stops. No blocked priority flag was missed. | Priority evidence remained visible and instructions were explicit. The ceiling left no measurable review gain. Could selective review help on less structured tasks? |
-
-### 28 December · Escalation, collaboration and whole workflows
-
-| ID and question | Cases, method and comparison | Outcome | Operational meaning, limit and next question |
-|---|---|---|---|
-| E19 · [Does exchanging proposals help?](work/handover_rl/desk/acquisition/teams/review.csv) | Astra and Fable each decided 12 pairs of stock cases, then each saw both drafts. | Both scored 24/24 before and after. In a [separate single order](work/handover_rl/desk/acquisition/teams/cafe/decisions.csv), neither could settle the order from one card alone. Both found 50 with exchanged details or both cards. | One example demonstrates complementary evidence. It cannot separate access to facts from peer skill. What if workers simply divide the queue? |
-| E19a · [Does parallel allocation help?](work/handover_rl/desk/acquisition/teams/summary.csv) | Screen 85 solo and split configurations on the same 24 stock decisions. [Retest](work/handover_rl/desk/acquisition/teams/retest.csv) Astra, Terra and their split on four new blocks of 24. | Solo scores were 96/96 each versus 95/96 split. A [later queue](work/handover_rl/desk/acquisition/teams/AIR.md) had 20 completions, two infrastructure failures and 25 unstarted pairs. | Missing runs are not scores. Machine load precludes speed rankings. Could voting protect priority requests? |
-| E19b · [Split or vote?](dataset/relay_summary.csv) | Compare solo Haiku, disjoint slices and votes on 24 discharge requests phrased twice, including six priority requests per wording. | Solo and four voters each scored 48/48. Three and four split workers scored 47 and 41, each missing one of 12 priority presentations. | No proposals were exchanged. A missed priority may matter more than an ordinary error. Where should limited checks go? |
-| E20 · [Which GP cases warrant review?](work/handover_rl/desk/switching/summary.csv) | Six groups × four cases. Send Haiku six random notes or six proposed closures with the lowest scores, without Qwen’s answers. Compare full review on the same records. | Both selective policies got 12/24. Wrong closures were 6 versus 3 of 18, staff referrals 5 versus 8. Reviewing four batches of six gave 19/24, zero false closures and 11 referrals. | One selection per policy. At the illustrative costs in §6, full review cost less. Could rules handle this directly? |
-| E21 · [When do rules suffice?](work/handover_rl/desk/switching/decisions.csv) | On E20’s cases compare structured facts with GP Qwen or Haiku reading prose. Hold labels fixed. | Rule 24/24, Qwen 10/24, Haiku 18/24 in a single batch versus 19 in four. | The rule had privileged fields. Price extraction separately. Can rules also interpret conflicting text? |
-| E22 · [Who can resolve contradictory logs?](work/handover_rl/desk/evidence/README.md) | On 24 families × two versions, levels 2–4, compare original rules with rules revised on the opposite writer and hosted readers. Require correct source citations. | Rules rose from 45 to 47/48. Haiku, Astra and Fable each scored 48/48. | Code already filtered IDs, senders and times. Could the reader keep two tasks apart within one message? |
-| E23 · [Which task did the sender accept?](work/handover_rl/desk/evidence/bundle_decisions.csv) | Score both decisions jointly on 24 contrasting messages from two writers, excluding same-status controls. Compare rules and models. | Original rules 16/24, revised 19, Haiku 23, Astra and Fable 24. Haiku swapped outcomes once. Neither order check repeated that miss. | Reordering known notes cannot establish causality. Could a wrong ID derail every later step? |
-| E24 · [Can the workflow recover from wrong intake?](work/handover_rl/desk/sequence/paths.csv) | Compare unadapted Qwen followed by Haiku with two hosted solos and three teams on four shared batches of 12. Each later step sees the selected record. | Qwen always picked A. Intake was right 25/48, final route 30/48, whole path 24/48 versus 48/48 for the five hosted arms. Pharmacy 403 stopped on a cancelled order before checking stock. | A route can look right for the wrong record. One weak selector cannot establish the value of routing generally. Did the teams contribute distinct corrections? |
-| E25 · [What did peers add?](work/handover_rl/desk/sequence/controls.csv) | On E24’s 128 matched steps in 12 batches, compare new lead reviews of peer drafts versus copies of the lead’s draft. Only peer paths advanced. | Astra with Fable fixed one decision and broke none versus self-review. Only one prompt differed. Solo Astra, Sol and Fable’s proposals agreed 128/128. The larger teams gained zero. | Repeated drafts do not control for another independent attempt. Was the same completion rate available more cheaply? |
-| E26 · [What did complete cases cost?](work/handover_rl/desk/sequence/cost_study/totals.csv) | Add ten solo models to E24. Compare exact cases and estimated token costs on the same 48. Repeat only Haiku and Terra. | Four hosted solos and three teams scored 48/48. Terra cost least among perfect runs at $0.02399. Haiku’s alias scored 46/48 at $0.01207. Both scores repeated. | Prices reflect usage and assumed rates, including an unverified alias. These ties cannot locate a general capability threshold. How does workflow length change the result? |
-| E27 · [How many paths survive 32 checks?](work/handover_rl/desk/sequence/meeting/long_reference.json) | Separate simulation with frozen tiny models. Each condition used 1,000 matched batches × 12 paths. Compare step accuracy with error-free paths at increasing lengths. | Familiar GP scored 373,228/384,000 checks (97.2%). Of 12,000 paths, 6,138 survived 24 checks (51.15%) and 4,943 survived 32 (41.2%, batch Monte Carlo standard error 0.45 percentage points). | Later checks followed the reference even after errors. No recovery was possible. Raising a step rate to the 32nd power assumes independent, equally reliable steps. A pilot must measure actual recovery and staff effort. |
-
-## 4. Specialist language models
-
-**Qwen.** I froze `mlx-community/Qwen2.5-0.5B-Instruct-4bit` and fitted a separate rank-8 LoRA adapter to the last feed-forward down projection for each domain. Each adapter trained 46,080 parameters on 768 labelled records using four-action cross-entropy, Adam and 24 passes of 16 batches of 48. I selected minimum loss on 96 development records. Each model selected one of four actions. No free-form explanation was scored.
+I selected minimum loss on 96 development records. Each model selected one of four actions. No free-form explanation was scored.
 
 **From scratch.** Three independent causal transformers started at random on the same training files. Each used a training vocabulary, a 48-token window, one block, four attention heads of width eight, Adam and 24 passes with batches of 96. I used the final weights.
 
@@ -108,19 +418,38 @@ The [saved milestones](work/handover_rl/transfer/results/timeline.json), protoco
 | Invoices | 192 → 92 | 11,904 | 112 → 69 | 131 → 93 |
 | Replication | 177 → 58 | 11,584 | 131 → 69 | 100 → 74 |
 
-**Wording.** The same Qwen adapters lost 14.6–66.7 percentage points across the six paired comparisons. Each original test had 48 groups of four. The later test had 36 groups of four across three seeds. Only the last two columns share cases. Compare within columns first. The wording sets, case mix and inference implementations differed between tests.
+**Wording.** The same Qwen adapters lost 14.6–66.7 percentage points across the six paired comparisons. Each original test had 48 groups of four. The later test had 36 groups of four across three seeds. Only the last two columns share cases. Compare within columns first.
 
-**How familiar was familiar?** No original GP test text exactly matched training. Replacing each digit sequence with a placeholder made 116/192 match training. Also ignoring sentence order raised that to 180/192. Including development texts in the comparison gives 122 and 182 respectively. Distinct IDs kept the groups separate, while many templates recurred. Familiar accuracy cannot establish generalisation or prove memorisation.
+The wording sets, case mix and inference implementations differed between tests.
 
-**GP errors.** In the original test, Qwen false approvals rose from 0 to 71 of 144 cases requiring another action. Of the 71 false approvals, 64 came from the “Handoff” template (64/69 ineligible) and seven from “Clinic file” (7/75). For GP 4022, “register offline” became “archive out of reach” and the decision changed from asking staff to approving. Several cues changed together. On the later test, GP Qwen fell from 88.2% to 73.6% with false approvals rising from 2 to 22 of 108. Tiny GP made none in either wording but chose “check” on 131/144 rewrites.
+**How familiar was familiar?** No original GP test text exactly matched training. Replacing each digit sequence with a placeholder made 116/192 match training. Also ignoring sentence order raised that to 180/192. Including development texts in the comparison gives 122 and 182 respectively.
 
-**Invoice errors.** The later reworded set contained 36 eligible invoices and 108 requiring another action. The tiny model wrongly approved 75 of the 108, including all 72 with matching amounts but unknown payment status and three already paid. It blocked eight other unknowns with conflicting amounts. Its 75 false approvals accounted for all 75 errors. Qwen wrongly approved 4/108 (three paid, one mismatch) and got 93/144 decisions right overall. The text supplied the amount comparison and any known payment status. Independent duplicate detection from a ledger remains untested.
+Distinct IDs kept the groups separate, while many templates recurred. Familiar accuracy cannot establish generalisation or prove memorisation.
 
-## 5. Hidden workflows and generalisation
+**GP errors.** In the original test, Qwen false approvals rose from 0 to 71 of 144 cases requiring another action. Of the 71 false approvals, 64 came from the “Handoff” template (64/69 ineligible) and seven from “Clinic file” (7/75).
 
-**Laboratory receipts.** I knew the task design. I froze the prompt and adapters before generating the final cases. No lab records informed fitting or model selection. Each group contained a valid receipt, a cancelled or mismatched receipt and two missing receipts with different source availability. Collection alone was insufficient. The GP task supplied the identifier match explicitly. The lab required comparing identifiers. Domain, wording and the comparison itself changed together.
+For GP 4022, “register offline” became “archive out of reach” and the decision changed from asking staff to approving. Several cues changed together. On the later test, GP Qwen fell from 88.2% to 73.6% with false approvals rising from 2 to 22 of 108.
 
-**Optics.** A separate authoring process produced 24 groups of four. One task required a filter angle between 38° and 42°. Missing readings required checking the log or asking a person. Only the initial base and GP-adapted Qwen comparison used an unopened test. The tiny GP result is a later replay on the same records.
+Tiny GP made none in either wording but chose “check” on 131/144 rewrites.
+
+**Invoice errors.** The later reworded set contained 36 eligible invoices and 108 requiring another action. The tiny model wrongly approved 75 of the 108, including all 72 with matching amounts but unknown payment status and three already paid. It blocked eight other unknowns with conflicting amounts.
+
+Its 75 false approvals accounted for all 75 errors. Qwen wrongly approved 4/108 (three paid, one mismatch) and got 93/144 decisions right overall. The text supplied the amount comparison and any known payment status. Independent duplicate detection from a ledger remains untested.
+
+</details>
+
+#### A3. Hidden workflows
+
+<details>
+<summary>Laboratory receipts and optics, including the four-action confusion matrices</summary>
+
+**Laboratory receipts.** I knew the task design. I froze the prompt and adapters before generating the final cases. No lab records informed fitting or model selection. Each group contained a valid receipt, a cancelled or mismatched receipt and two missing receipts with different source availability.
+
+Collection alone was insufficient. The GP task supplied the identifier match explicitly. The lab required comparing identifiers. Domain, wording and the comparison itself changed together.
+
+**Optics.** A separate authoring process produced 24 groups of four. One task required a filter angle between 38° and 42°. Missing readings required checking the log or asking a person. Only the initial base and GP-adapted Qwen comparison used an unopened test.
+
+The tiny GP result is a later replay on the same records.
 
 **Confusion matrices.** Actual A, B, C, D rows are separated by slashes. Entries within each row count predicted A, B, C, D respectively. A false approval is a prediction of A when the truth is B, C or D.
 
@@ -134,13 +463,24 @@ The [saved milestones](work/handover_rl/transfer/results/timeline.json), protoco
 | Optics | Base Qwen | 24/96 | 0/72 | `0,3,3,18 / 0,3,3,18 / 0,5,0,19 / 0,3,0,21` |
 | Optics | GP-adapted Qwen | 30/96 | 34/72 | `11,4,6,3 / 11,4,6,3 / 11,1,12,0 / 12,3,6,3` |
 
-The GP specialist approved receipt S8345 for sample S7965. Across the eight wording templates, false approvals ranged from 2 to 31 of 36 ineligible records per template. Each template covered 12 related groups of four. Of 48 ID mismatches it approved 40 and correctly rejected none. Removing the courier cue on the same cases changed its score to 233/384 and false approvals to 82/288. Base Qwen never approved a lab receipt, including all 96 valid ones.
+The GP specialist approved receipt S8345 for sample S7965. Across the eight wording templates, false approvals ranged from 2 to 31 of 36 ineligible records per template. Each template covered 12 related groups of four. Of 48 ID mismatches it approved 40 and correctly rejected none.
 
-On optics, adaptation fixed 27 base errors and broke 21 correct decisions. The tiny model chose C every time. It mapped 3,260/3,654 tokens (89.2%) to the unknown symbol without truncation. Vocabulary loss and reasoning failure cannot be separated here. Both holdouts have now been seen. New claims require fresh cases.
+Removing the courier cue on the same cases changed its score to 233/384 and false approvals to 82/288. Base Qwen never approved a lab receipt, including all 96 valid ones.
 
-## 6. Escalation and model routing
+On optics, adaptation fixed 27 base errors and broke 21 correct decisions. The tiny model chose C every time. It mapped 3,260/3,654 tokens (89.2%) to the unknown symbol without truncation. Vocabulary loss and reasoning failure cannot be separated here. Both holdouts have now been seen.
 
-I tested routing again on fresh records, separate from the overnight replay. In each domain, six families of four variants gave 24 decisions. I fixed the routes from the specialist’s scores before Haiku saw a written rule and the selected texts without the specialist’s answers. “Closures first” prioritised proposed approvals with the lowest maximum action probability. These scores were uncalibrated. Random review used a single seeded draw. The [GP comparison](work/handover_rl/desk/switching/PROTOCOL.md) was primary.
+New claims require fresh cases.
+
+</details>
+
+#### A4. Review policies
+
+<details>
+<summary>Escalation rules, wrong closures, human workload and assumed costs</summary>
+
+I tested routing again on fresh records, separate from the overnight replay. In each domain, six families of four variants gave 24 decisions. I fixed the routes from the specialist’s scores before Haiku saw a written rule and the selected texts without the specialist’s answers.
+
+“Closures first” prioritised proposed approvals with the lowest maximum action probability. These scores were uncalibrated. Random review used a single seeded draw. The [GP comparison](work/handover_rl/desk/switching/PROTOCOL.md) was primary.
 
 | GP policy | Correct /24 | Wrong closures /18 | To staff /24 | Hosted calls | Est. inference USD | Example total USD |
 |---|---:|---:|---:|---:|---:|---:|
@@ -152,17 +492,34 @@ I tested routing again on fresh records, separate from the overnight replay. In 
 | Haiku, one batch of 24 | 18 | 0 | 12 | 1 | 0.001059 | 42 |
 | Rule with privileged fields | 24 | 0 | 6 | 0 | 0 | 12 |
 
-**What changed?** At the same six-note review budget, closures first produced three wrong closures against six in one random draw. Both scored 12/24. Staff referrals rose from five to eight. This single comparison gives no general reduction factor. A [proof check](work/handover_rl/desk/switching/guard.py) blocked all three remaining wrong closures by construction and raised referrals to 11, still missing one required referral. Both the check and rule had clean fields that models had to infer. Benchmark a rule first wherever those fields exist.
+**What changed?** At the same six-note review budget, closures first produced three wrong closures against six in one random draw. Both scored 12/24. Staff referrals rose from five to eight. This single comparison gives no general reduction factor.
 
-**Assumptions.** The [calculator](work/handover_rl/desk/sequence/meeting/economics.js) adds estimated hosted inference, four minutes at $0.50 per minute per referral and one loss per error. Here a wrong closure costs $12, a wrong return $6, an excess referral $3 and other rework $4. Totals cover 24 cases and are rounded to the nearest dollar. Local compute, obtaining reliable fields and implementation are excluded. At $2 per wrong closure, random and targeted totals reverse to $50 and $62. Checking all 24 with Haiku cost less in both examples, with more referrals. Staff performance and actual losses were unmeasured. A sign-off alone cannot show whether a reviewer checked the evidence.
+A [proof check](work/handover_rl/desk/switching/guard.py) blocked all three remaining wrong closures by construction and raised referrals to 11, still missing one required referral. Both the check and rule had clean fields that models had to infer. Benchmark a rule first wherever those fields exist.
 
-## 7. Frontier model comparisons
+**Assumptions.** The [calculator](work/handover_rl/desk/sequence/meeting/economics.js) adds estimated hosted inference, four minutes at USD 0.50 per minute per referral and one loss per error. Here a wrong closure costs USD 12, a wrong return USD 6, an excess referral USD 3 and other rework USD 4.
 
-**Recorded OpenCode runs, 28 December.** Each system faced four batches of 12 cases, one per workflow. At each stage a new context received the actual previous choice. Select the record, check a new message, then stop or retrieve and cite the evidence. Software enforced unavailable-register stops. Sixteen reference paths ended at step two and 32 continued to step three. All required decisions had to pass. Seventeen correct paths ended in referral to staff.
+Totals cover 24 cases and are rounded to the nearest dollar. Local compute, obtaining reliable fields and implementation are excluded. At USD 2 per wrong closure, random and targeted totals reverse to USD 50 and USD 62.
 
-**Where the hybrid failed.** The unadapted Qwen base selected option A on all 48 intakes, correct on 25. Haiku took every subsequent step. In pharmacy case 403, Qwen selected cancelled order 67932 instead of 69732. The process returned it before checking stock. All three packs on the correct record were reserved, requiring referral. Of the hybrid’s 24 failed cases, 23 first failed at intake. This fixed handoff tells us little about selective escalation or trained specialists.
+Checking all 24 with Haiku cost less than random or closures-first review in both examples, with more referrals. Staff performance and actual losses were unmeasured. A sign-off alone cannot show whether a reviewer checked the evidence.
 
-**Comparison.** The original six were the hybrid, solo Astra, solo Sol 6.2, Astra with Fable and two Sol-led teams. A follow-up added ten solo routes after the initial results were known. Cells show exact paths in **GP / pharmacy / invoices / science** order, each out of 12. Calls count hosted invocations. Prices estimate the first 48-case run at frozen study rates.
+</details>
+
+#### A5. Complete workflows and costs
+
+<details>
+<summary>All 16 routes, matched review controls, token accounting and pricing sensitivity</summary>
+
+**Recorded OpenCode runs, 28 December.** Each system faced four batches of 12 cases, one per workflow. At each stage a new context received the actual previous choice. Select the record, check a new message, then stop or retrieve and cite the evidence. Software enforced unavailable-register stops.
+
+Sixteen reference paths ended at step two and 32 continued to step three. All required decisions had to pass. Seventeen correct paths ended in referral to staff.
+
+**Where the hybrid failed.** The unadapted Qwen base selected option A on all 48 intakes, correct on 25. Haiku took every subsequent step. In pharmacy case 403, Qwen selected cancelled order 67932 instead of 69732. The process returned it before checking stock.
+
+All three packs on the correct record were reserved, requiring referral. Of the hybrid’s 24 failed cases, 23 first failed at intake. This fixed handoff tells us little about selective escalation or trained specialists.
+
+**Comparison.** The original six were the hybrid, solo Astra, solo Sol 6.2, Astra with Fable and two Sol-led teams. A follow-up added ten solo routes after the initial results were known.
+
+Cells show exact paths in **GP / pharmacy / invoices / science** order, each out of 12. Calls count hosted invocations. Prices estimate the first 48-case run at frozen study rates.
 
 | Route or team | By workflow | Exact /48 | Success | Calls | Est. USD |
 |---|---|---:|---:|---:|---:|
@@ -183,62 +540,97 @@ I tested routing again on fresh records, separate from the overnight replay. In 
 | `claude-agent/claude-opus-4-6` | 12 / 11 / 12 / 10 | 45 | 93.8% | 12 | 0.76693 |
 | Astra 6.3 + Fable | 12 / 12 / 12 / 12 | 48 | 100.0% | 36 | 0.88266 |
 
-**Selection.** Seven of 15 fully hosted systems scored 48/48, comprising four solos and three teams. The hybrid is separate. Under the assumed rates Haiku was cheapest at a target of at least 46 correct cases. At 47 or 48 Terra was cheapest. On one repeat each, Terra again completed all 48 and Haiku again missed GP 108 and invoice 212. These were known cases. No general intelligence or cost threshold follows.
+**Selection.** Seven of 15 fully hosted systems scored 48/48, comprising four solos and three teams. The hybrid is separate. Under the assumed rates Haiku was cheapest at a target of at least 46 correct cases. At 47 or 48 Terra was cheapest.
 
-**Output validity.** Six of Luna 5.6’s ten failures were invalid source codes in a single science batch. All six action letters matched the key. For example, case 303 returned A20 when A3 was required. Reporting 38/48 as a pure measure of reasoning would conflate evidence citation and decision quality.
+On one repeat each, Terra again completed all 48 and Haiku again missed GP 108 and invoice 212. These were known cases. No general intelligence or cost threshold follows.
 
-**Same-problem collaboration.** Team members drafted the same active cases independently. A new lead call saw all drafts. The matched self-review saw repeated copies of the lead’s own draft in the same slots. Only the peer path advanced. This controls the review stage on the same reached cases. Generating peer drafts took additional calls and self-review never ran its own full trajectory.
+**Output validity.** Six of Luna 5.6’s ten failures were invalid source codes in a single science batch. All six action letters matched the key. For example, case 303 returned A20 when A3 was required.
 
-- Astra with Fable gained one correct decision over self-review and lost none across 128 matched decisions. In GP 102, step 3, the old assignment had expired and the new offer depended on desk approval. Astra’s draft and self-review chose B2 (return). Fable and the peer review correctly chose C2 (refer). Self and peer prompts were identical in 11 of 12 batches.
-- Separate solo Astra and Sol 6.2 answers matched Fable’s proposals on all 128 decisions, including GP 102. Substituting either set for Fable recreated all 12 peer prompts exactly offline. No fresh Astra–Sol team ran. This single correction cannot establish a distinct contribution from Fable or an advantage over another Astra attempt.
+Reporting 38/48 as a pure measure of reasoning would conflate evidence citation and decision quality.
+
+**Same-problem collaboration.** Team members drafted the same active cases independently. A new lead call saw all drafts. The matched self-review saw repeated copies of the lead’s own draft in the same slots. Only the peer path advanced.
+
+This controls the review stage on the same reached cases. Generating peer drafts took additional calls and self-review never ran its own full trajectory.
+
+- Astra with Fable gained one correct decision over self-review and lost none across 128 matched decisions. In GP 102, step 3, the old assignment had expired and the new offer depended on desk approval. Astra’s draft and self-review chose B2 (return).
+
+   Fable and the peer review correctly chose C2 (refer). Self and peer prompts were identical in 11 of 12 batches.
+
+- Separate solo Astra and Sol 6.2 answers matched Fable’s proposals on all 128 decisions, including GP 102. Substituting either set for Fable recreated all 12 peer prompts exactly offline. No fresh Astra–Sol team ran.
+
+   This single correction cannot establish a distinct contribution from Fable or an advantage over another Astra attempt.
+
 - The three- and five-model groups disagreed on 14 and 15 steps respectively but had no opportunities where the lead was wrong and a peer right. Both recorded zero gains and zero losses.
 
-**Accounting.** Sum `((uncached + 1.25 × cache writes) × input rate + cache reads × read rate + (output + reasoning) × output rate) / 1,000,000` over calls. Rates are USD per million tokens. The [pricing code](work/handover_rl/desk/acquisition/teams/costs.py) maps unversioned Haiku, Fable and Sonnet to assumed 5.5, 5.2 and 5.6 rates. Their actual revisions are unverified. The named Sonnet 5 and dated Haiku 4.5 are separate routes. These frozen rates do not establish current prices. Reported incremental charges were zero. Estimates exclude the 36 separate self-review calls, an initial timeout of unknown usage, subscriptions, local compute, operations and mistakes.
+**Accounting.** Sum `((uncached + 1.25 × cache writes) × input rate + cache reads × read rate + (output + reasoning) × output rate) / 1,000,000` over calls. Rates are USD per million tokens.
 
-**Price sensitivity.** Repricing the recorded Haiku alias tokens at the study’s Haiku 4.5 rates raises its estimate from $0.012070 to $0.120699, above Terra. The separate, dated Haiku 4.5 run scored 31/48 at an estimated $0.24281. The same first GP prompt had 1,548 counted input tokens for Terra and 2,541 for Sol 6.2. With Sol’s counts held fixed, Terra’s assumed rates give $0.035928 for 48 cases, exactly half Sol’s $0.071856. Token accounting as well as unit prices affected the observed gap.
+The [pricing code](work/handover_rl/desk/acquisition/teams/costs.py) maps unversioned Haiku, Fable and Sonnet to assumed 5.5, 5.2 and 5.6 rates. Their actual revisions are unverified. The named Sonnet 5 and dated Haiku 4.5 are separate routes. These frozen rates do not establish current prices. Reported incremental charges were zero.
 
-## 8. Commercial implications
+Estimates exclude the 36 separate self-review calls, an initial timeout of unknown usage, subscriptions, local compute, operations and mistakes.
 
-Across all 16 systems the spread between the highest and lowest estimated inference bills was about $0.0183 per case, equivalent to 2.2 seconds at an assumed $0.50 per staff minute. These systems differed in quality. An extra check or one serious mistake could outweigh that difference. No labour savings were measured.
+**Price sensitivity.** Repricing the recorded Haiku alias tokens at the study’s Haiku 4.5 rates raises its estimate from USD 0.012070 to USD 0.120699, above Terra. The separate, dated Haiku 4.5 run scored 31/48 at an estimated USD 0.24281.
 
-1. **Capture a process with permission.** Record the evidence visible at each decision, what later proved true, the action, who resolved exceptions and how long it took. Obtain rights and remove identifiers before reuse.
-2. **Build a reusable evaluation set.** Generate counterfactual cases from those states, score them independently and keep organisations, writers and time periods separate. Verified exceptions and recoveries could become valuable proprietary training data.
-3. **Compare alternatives.** Start with a rule. Train adapters for repetitive text decisions, test unfamiliar workflows, then route exceptions to a stronger model or a named reviewer. A simulator with explicit actions, transitions and failure costs can also train policies by reinforcement learning.
-4. **Buy only justified capability.** Set hard safety limits first. Compare total cost per correctly completed job including review, delays and mistakes. Maintain a versioned benchmark and failure catalogue to retest new agents. The prototype demonstrates the evaluation method. Transfer between paying clients remains unproven.
+The same first GP prompt had 1,548 counted input tokens for Terra and 2,541 for Sol 6.2. With Sol’s counts held fixed, Terra’s assumed rates give USD 0.035928 for 48 cases, exactly half Sol’s USD 0.071856.
 
-## 9. Limitations and unanswered questions
+Token accounting as well as unit prices affected the observed gap.
 
-- Related variants, paired rewrites, reused seeds and shared prompts create dependence. Use paired differences and resample whole families or independent batches where available. Four workflows with one initial batch each cannot support a stable ranking. No timing error bars or speed claims are justified under the observed machine load.
-- Balanced synthetic labels do not estimate real prevalence. Only one multistep case tested a serious shortage. For a prespecified system on 48 independent, identically distributed Bernoulli trials, 48 successes would give a one-sided 95% exact lower bound of 0.05^(1/48) ≈ 94%. That illustration is **not a valid reliability bound here**. Cases shared four prompts at intake and later batch contexts, systems were compared on the same fixtures and several hit the ceiling.
-- Held-out templates can share cues with training. The lab has only eight wording templates. Intervals treating 384 records as independent would understate dependence. Resampling receipt groups would still condition on this limited set of phrasings. Prior knowledge in pretrained models is unknown. Exposed holdouts, post hoc glossaries and repeat runs must not count as new blind tests.
-- Provider wrappers, batching, caching, model revisions and inference budgets differed. More workers cost more calls. Prompt substitution tests input equivalence. It cannot predict a fresh model response. A referral count cannot measure staff diligence, delays or reputational damage.
+Across all 16 systems the spread between the highest and lowest estimated inference bills was about USD 0.0183 per case, equivalent to 2.2 seconds at an assumed USD 0.50 per staff minute. These systems differed in quality.
 
-## 10. Reproducibility and evidence map
+An extra check or one serious mistake could outweigh that difference. No labour savings were measured.
 
-Use the [interactive lab](https://retinapeg.github.io/workflow-lab-demo/) for public replays, individual decisions and local inference. In the full repository, paths below are relative to its root. Under [work/handover_rl/](work/handover_rl/) the prefix **desk/** contains the later experiments. The [seven presentation slides](https://retinapeg.github.io/workflow-lab-demo/Workflow-Lab.pptx?edition=slides-20261229) follow §§2, 4, 5, 6, 7 and 11. See also the [executive PDF](work/handover_rl/desk/sequence/meeting/Research.pdf) and [technical supplement](work/handover_rl/desk/sequence/meeting/Technical-Research.pdf). Preserve originals and use saved records before considering fresh inference.
+</details>
 
-| Claim | Inputs, code and observations |
-|---|---|
-| Office jobs | [Simulator](work/handover_rl/environment.py), [learning](work/handover_rl/lab.py), [familiar](work/handover_rl/results/cost2_same.csv) and reworded file in §3. |
-| Qwen and receipts | [Generator](work/handover_rl/transfer/data.py), [splits](work/handover_rl/transfer/data/), [fitting](work/handover_rl/transfer/train.py), [receipt generator](work/handover_rl/transfer/bonus.py), [freeze](work/handover_rl/transfer/results/frozen.json), [decisions](work/handover_rl/transfer/results/decisions.csv). Filter task and split, cross-tab truth against each model. Group shifts by [GP templates](work/handover_rl/transfer/gp.py) and lab bonus cases by the eight pickup phrases. For overlap compare gp_test against gp_train, then add gp_dev. Replace every digit run by #, then sort clauses split on full stops for the order-insensitive comparison. |
-| Reward and overnight | [Optimisation](work/handover_rl/phase2/rl.py), [extension](work/handover_rl/overnight/extend.py), [metrics](work/handover_rl/overnight/results/metrics.csv), [routing](work/handover_rl/overnight/routing.py), [discovery](work/handover_rl/overnight/discovery.py). |
-| Tiny and matched models | [Training](work/handover_rl/desk/three/core/train.py), [weights](work/handover_rl/desk/three/core/weights.json), [test cases](work/handover_rl/desk/three/evaluation-sets.json), [tiny](work/handover_rl/desk/three/small.json), [Qwen](work/handover_rl/desk/three/qwen-run.json). Join predictions to the test cases by array position before pairing fresh and rewritten rows by domain, seed and ID. Inspect [invoice logic](work/handover_rl/desk/three/sets/sets.js) for mismatches with unknown payment status. |
-| Optics | [Protocol](work/handover_rl/heldout/protocol.json), [observations](work/handover_rl/heldout/observations.json), [key](work/handover_rl/heldout/key.json), [locked predictions](work/handover_rl/heldout/first_predictions.json), [later comparison](work/handover_rl/desk/three/gp-optics.json). Join by observation ID. |
-| Pharmacy, split work and free text | [Forecast](work/handover_rl/desk/acquisition/demand/README.md), [missing-field traces](work/handover_rl/desk/acquisition/demand/ablation/traces.csv), [relay rows](dataset/relay_actions.csv), [single tasks](work/handover_rl/desk/evidence/decisions.csv), [paired tasks](work/handover_rl/desk/evidence/bundle_decisions.csv). |
-| Escalation | [Frozen routes](work/handover_rl/desk/switching/routes.json), [decisions](work/handover_rl/desk/switching/decisions.csv), [summary](work/handover_rl/desk/switching/summary.csv). Use GP action columns before the proof check. |
-| Full paths and prices | [Protocol](work/handover_rl/desk/sequence/protocol.md), [scorer](work/handover_rl/desk/sequence/workflow_seq.py), [raw replies](work/handover_rl/desk/sequence/observed/), [trials](work/handover_rl/desk/sequence/trials.csv), [usage](work/handover_rl/desk/sequence/usage.csv), [cost study](work/handover_rl/desk/sequence/cost_study/Plan.md), [paths](work/handover_rl/desk/sequence/cost_study/paths.csv), [calls](work/handover_rl/desk/sequence/cost_study/calls.csv), [totals](work/handover_rl/desk/sequence/cost_study/totals.csv). Deduplicate the two reused solo controls. See [summary](work/handover_rl/desk/sequence/stats.csv), [GP 102](work/handover_rl/desk/sequence/practice.json), [pharmacy](work/handover_rl/desk/sequence/pharmacy.py) and [invalid codes](work/handover_rl/desk/sequence/cost_study/sweep/science-luna56-3-draft.json). |
-| Peer effect | [Stage decisions](work/handover_rl/desk/sequence/stage-decisions.csv), [matched controls](work/handover_rl/desk/sequence/controls.csv), [prompt hashes](work/handover_rl/desk/sequence/review-prompts.csv), [reconstruction](work/handover_rl/desk/sequence/frontier.py). Count peer-only wins minus self-only wins, matched by workflow, ticket and step. |
-| Long simulation | [Worker](work/handover_rl/desk/sequence/meeting/local_worker.js) and §3 reference. GP, familiar wording, seed 1454760028, 50% missing at opening, no review, 1,000 batches × 12 paths × 32 decisions. Use batch means for Monte Carlo uncertainty. |
+#### A6. Pilot and limitations
 
-**Offline check.** From the repository root, `make sequence-check` checks the core study and website. `make test` checks the wider project and rebuilds derived assets. Use a clean working copy with Python and Node as described in the [setup notes](README.md) and [model inventory](audit/README.md). Neither command requires paid calls. Replay uses saved answers. Browser reproduction runs frozen tiny weights locally. Fresh provider calls or retraining can differ, require separate access and are unnecessary to inspect the results.
+<details>
+<summary>Commercial pilot, transfer, Sovereign AI, statistical limits and unresolved risks</summary>
 
-## 11. Suggested next research steps (proposals)
+**Designing the proposed pilot**
 
-- **First commercial pilot.** Start with one authorised university invoice queue where ledger entries can independently confirm outcomes. Agree unacceptable outcomes with finance. Compare the current process, a rule and a specialist in parallel on unseen records. Keep payment authority with staff and log which evidence reviewers actually check. Count duplicate releases, missed invoices, minutes on both sides, delays and total cost per correct case. Stop on a serious false clearance.
+- **First commercial pilot.** Start with one authorised university invoice queue where ledger entries can independently confirm outcomes. Agree unacceptable outcomes with finance. Compare the current process, a rule and a specialist in parallel on unseen records.
+
+   Keep payment authority with staff and log which evidence reviewers actually check. Count duplicate releases, missed invoices, minutes on both sides, delays and total cost per correct case. Stop on a serious false clearance.
+
 - **Transfer and collaboration.** Hold out a second organisation. Vary vocabulary and identifier matching separately. Use fresh difficult cases, freeze initial drafts and compare a solo retry, self-review and peer review with matched budgets and independent full trajectories.
+
 - **Sovereign AI.** In an NHS-controlled environment, compare a local model with current GP and pharmacy confirmation procedures. Test reviewers with and without suggestions, log evidence checks and stop on one serious false closure. No approval, funding or deployment is claimed.
 
-### Further research · Information, compute and the cost of a decision
+**How to evaluate a workflow**
+
+1. **Capture a process with permission.** Record the evidence visible at each decision, what later proved true, the action, who resolved exceptions and how long it took. Obtain rights and remove identifiers before reuse.
+
+2. **Build a reusable evaluation set.** Generate counterfactual cases from those states, score them independently and keep organisations, writers and time periods separate. Verified exceptions and recoveries could become valuable proprietary training data.
+
+3. **Compare alternatives.** Start with a rule. Train adapters for repetitive text decisions, test unfamiliar workflows, then route exceptions to a stronger model or a named reviewer. A simulator with explicit actions, transitions and failure costs can also train policies by reinforcement learning.
+
+4. **Buy only justified capability.** Set hard safety limits first. Compare total cost per correctly completed job including review, delays and mistakes. Maintain a versioned benchmark and failure catalogue to retest new agents. The prototype demonstrates the evaluation method. Transfer between paying clients remains unproven.
+
+**Limits on the claims**
+
+- Related variants, paired rewrites, reused seeds and shared prompts create dependence. Use paired differences and resample whole families or independent batches where available. Four workflows with one initial batch each cannot support a stable ranking.
+
+   No timing error bars or speed claims are justified under the observed machine load.
+
+- Balanced synthetic labels do not estimate real prevalence. Only one multistep case tested a serious shortage. For a prespecified system on 48 independent, identically distributed Bernoulli trials, 48 successes would give a one-sided 95% exact lower bound of $0.05^{1/48}\approx 94\%$.
+
+   That illustration is **not a valid reliability bound here**. Cases shared four prompts at intake and later batch contexts, systems were compared on the same fixtures and several hit the ceiling.
+
+- Held-out templates can share cues with training. The lab has only eight wording templates. Intervals treating 384 records as independent would understate dependence. Resampling receipt groups would still condition on this limited set of phrasings. Prior knowledge in pretrained models is unknown.
+
+   Exposed holdouts, post hoc glossaries and repeat runs must not count as new blind tests.
+
+- Provider wrappers, batching, caching, model revisions and inference budgets differed. More workers cost more calls. Prompt substitution tests input equivalence. It cannot predict a fresh model response. A referral count cannot measure staff diligence, delays or reputational damage.
+
+</details>
+
+### B. Mathematical derivations
+
+The first four topics revisit the saved receipt decisions. The remaining topics develop the theory, illustrations and proposed experiments. Equations use base-two logarithms unless stated otherwise.
+
+#### B1. The receipt evidence
+
+<details>
+<summary>01 · When an approval gives weak evidence</summary>
 
 **Can information theory quantify the marginal economic value of acquiring additional information about a system versus increasing the computational resources used to model it?**
 
@@ -258,19 +650,32 @@ The following is an aggregate reanalysis of E04–E05, followed by established t
 | Uncertainty removed | 9.13% | 27.34% |
 | Four-action mutual information | 0.433407 bits | 0.638403 bits |
 
-**Evidence trail.** Both [views](work/handover_rl/transfer/bonus.py) use seed 8001. Compare [pickup stated](work/handover_rl/transfer/data/lab_bonus.jsonl) with [pickup omitted](work/handover_rl/transfer/data/lab_neutral.jsonl). Match [saved decisions](work/handover_rl/transfer/results/decisions.csv) by group and truth within task lab and splits bonus and neutral. The [frozen manifest](work/handover_rl/transfer/results/frozen.json) identifies the retained adapters. The [scorer](work/handover_rl/transfer/score.py) takes the highest of four letter scores. Stored [original](work/handover_rl/transfer/results/lab_bonus_logits.npz) and [neutral](work/handover_rl/transfer/results/lab_neutral_logits.npz) scores agree with those decisions. The GP matrix without the statement has 2 checks and 8 referrals on eligible cases, 8 checks and 24 referrals on required rejections. These counts matter for reconstructing four-action information.
+**Evidence trail.** Both [views](work/handover_rl/transfer/bonus.py) use seed 8001. Compare [pickup stated](work/handover_rl/transfer/data/lab_bonus.jsonl) with [pickup omitted](work/handover_rl/transfer/data/lab_neutral.jsonl). Match [saved decisions](work/handover_rl/transfer/results/decisions.csv) by group and truth within task lab and splits bonus and neutral. The [frozen manifest](work/handover_rl/transfer/results/frozen.json) identifies the retained adapters. The [scorer](work/handover_rl/transfer/score.py) takes the highest of four letter scores.
 
-### 01 · When an approval gives weak evidence
+Stored [original](work/handover_rl/transfer/results/lab_bonus_logits.npz) and [neutral](work/handover_rl/transfer/results/lab_neutral_logits.npz) scores agree with those decisions. The GP matrix without the statement has 2 checks and 8 referrals on eligible cases, 8 checks and 24 referrals on required rejections. These counts matter for reconstructing four-action information.
 
-**Recorded test.** I asked a specialist trained on GP handovers to check laboratory receipts. It made the most correct decisions of four models, 200 of 384, but approved 121 of 288 ineligible records. An operator who sees an approval needs a different denominator. Only 75 of 196 approvals were justified. That is 38.27% precision.
+**Recorded test.** I asked a specialist trained on GP handovers to check laboratory receipts. It made the most correct decisions of four models, 200 of 384, but approved 121 of 288 ineligible records. An operator who sees an approval needs a different denominator.
 
-**A real row from the synthetic test.** “Courier pickup confirmed. Lab sample S7965. Lab receipt for S8345 active. Register offline.” The identities differ. Collection established dispatch. The active receipt belonged to another sample. The answer key required rejection. The GP specialist approved in both versions, even after the pickup statement disappeared.
+Only 75 of 196 approvals were justified. That is 38.27% precision.
 
-**The investment question.** A team could buy a larger model or more inference, specialise the training, improve data quality, add context or history, connect a verification system, instrument missing workflow events or seek human expertise. The hypothesis is that adding decisive evidence can sometimes beat extra compute. Irrelevant text can also make the available evidence harder to use. Neither proposition guarantees savings.
+**A real row from the synthetic test.** “Courier pickup confirmed. Lab sample S7965. Lab receipt for S8345 active. Register offline.” The identities differ. Collection established dispatch. The active receipt belonged to another sample. The answer key required rejection.
 
-### 02 · What does an approval mean at a different base rate?
+The GP specialist approved in both versions, even after the pickup statement disappeared.
 
-**Bayesian interpretation.** Let $Y=1$ mean eligible and $A=1$ mean that the GP specialist approved. A zero combines rejection, checking a source and referral. The four-action problem retains these distinctions. Let $\pi=P(Y=1)$, sensitivity $s=P(A=1\mid Y=1)$ and false positive rate $f=P(A=1\mid Y=0)$. The false positive rate conditions on ineligible cases. The fraction of approvals that were wrong conditions on approvals.
+**The investment question.** A team could buy a larger model or more inference, specialise the training, improve data quality, add context or history, connect a verification system, instrument missing workflow events or seek human expertise.
+
+The hypothesis is that adding decisive evidence can sometimes beat extra compute. Irrelevant text can also make the available evidence harder to use. Neither proposition guarantees savings.
+
+</details>
+
+#### B2. Bayesian reliability
+
+<details>
+<summary>02 · What does an approval mean at a different base rate?</summary>
+
+**Bayesian interpretation.** Let $Y=1$ mean eligible and $A=1$ mean that the GP specialist approved. A zero combines rejection, checking a source and referral. The four-action problem retains these distinctions. Let $\pi=P(Y=1)$, sensitivity $s=P(A=1\mid Y=1)$ and false positive rate $f=P(A=1\mid Y=0)$.
+
+The false positive rate conditions on ineligible cases. The fraction of approvals that were wrong conditions on approvals.
 
 $$
 P(A=1)=s\pi+f(1-\pi)
@@ -295,9 +700,16 @@ $$
 
 With pickup stated, $s=75/96$, $f=121/288$, $LR_+=1.85950$ and $LR_-=0.37725$. Without it, $s=86/96$, $f=82/288$, $LR_+=3.14634$ and $LR_-=0.14563$. At the designed 25% prior, the prior odds are 1 to 3. Multiplying by the positive likelihood ratios gives posterior odds of 75 to 121 and 86 to 82.
 
-**Projection.** If only 5% qualified and the two error rates stayed fixed, an approval would mean an 8.91% or 14.21% chance of eligibility, respectively. Different prevalence could accompany different language, workflows or error rates. No operating population was observed. These group frequencies do not establish probability calibration for individual records.
+**Projection.** If only 5% qualified and the two error rates stayed fixed, an approval would mean an 8.91% or 14.21% chance of eligibility, respectively. Different prevalence could accompany different language, workflows or error rates. No operating population was observed.
 
-### 03 · How much uncertainty did the decision remove?
+These group frequencies do not establish probability calibration for individual records.
+
+</details>
+
+#### B3. Entropy and mutual information
+
+<details>
+<summary>03 · How much uncertainty did the decision remove?</summary>
 
 **Shannon entropy.** For a discrete outcome, surprise is negative log probability. Entropy averages that surprise over the possible outcomes. A bit is the uncertainty of a fair binary choice. Use base two throughout and take $0\log_2 0=0$ by continuity.
 
@@ -359,9 +771,16 @@ $$
 
 Independence means observing the decision leaves the distribution of eligibility unchanged. An always-inverted binary answer has zero accuracy and still reveals the truth exactly once inverted. Mutual information measures dependence. Accuracy counts correct actions, calibration compares stated probabilities with frequencies, and utility prices the consequences.
 
-### 04 · Could removing information make an AI system more informative?
+</details>
 
-**Matched comparison.** Both versions contained the same 96 sample IDs, each with four different receipt states. I matched rows by sample group and correct action. The generator held collection, receipt identifiers, cancellation, register availability and the correct answer fixed. Only the pickup statement was omitted. The same GP adapter and decision rule were used. The wording, token sequence and potentially the inference cost changed.
+#### B4. The courier comparison
+
+<details>
+<summary>04 · Could removing information make an AI system more informative?</summary>
+
+**Matched comparison.** Both versions contained the same 96 sample IDs, each with four different receipt states. I matched rows by sample group and correct action. The generator held collection, receipt identifiers, cancellation, register availability and the correct answer fixed. Only the pickup statement was omitted.
+
+The same GP adapter and decision rule were used. The wording, token sequence and potentially the inference cost changed.
 
 **Binary matrix convention.** Rows are approved and did not approve. Columns are eligible and ineligible. Each right margin gives the action total. Column totals in both conditions are 96 and 288 out of 384.
 
@@ -461,13 +880,28 @@ $$
 I_{4,\rm present}\approx0.433407,\qquad I_{4,\rm removed}\approx0.638403\ \text{bits}
 $$
 
-**What changed on the same cases?** Of 384 decisions, 179 were correct twice and 130 wrong twice. Removing the sentence fixed 54 and broke 21. Of the 104 changed predictions, 29 switched between wrong actions. Net gain was 33 correct decisions. Referrals rose from 91 to 155, a potential workload cost. For sample S5913 a valid receipt went from check to approve, but a missing receipt with an available archive went from check to unnecessary referral. For the invoice specialist on these same lab records, false approvals rose from zero to nine. Deleting context is no general policy.
+**What changed on the same cases?** Of 384 decisions, 179 were correct twice and 130 wrong twice. Removing the sentence fixed 54 and broke 21. Of the 104 changed predictions, 29 switched between wrong actions. Net gain was 33 correct decisions.
 
-**What the experiment isolates.** If $K$ is the collection event, $K=1$ throughout, so $H(K)=0$ and $I(Y;K)=0$. A constant fact does not distinguish eligible records. Its textual representation can change the model’s output. Possible explanations include spurious associations between completion words and approval, positive phrasing, distribution shift, limited capacity, interference between tokens and altered token positions. The experiment cannot distinguish them.
+Referrals rose from 91 to 155, a potential workload cost. For sample S5913 a valid receipt went from check to approve, but a missing receipt with an available archive went from check to unnecessary referral.
 
-**Limits.** These are plug-in estimates for a synthetic empirical distribution. Finite samples can inflate estimated dependence and the bias need not cancel. The contrast is descriptive. For sampling intervals, resample paired groups of four with replacement, carrying both views together and recomputing both matrices and their difference per draw. Respect the eight wording templates with a stratified design if conditioning on this mix. Generalisation to new writers or institutions requires new clusters. No significance claim follows from 384 correlated rows.
+For the invoice specialist on these same lab records, false approvals rose from zero to nine. Deleting context is no general policy.
 
-### 05 · When can more computing power help?
+**What the experiment isolates.** If $K$ is the collection event, $K=1$ throughout, so $H(K)=0$ and $I(Y;K)=0$. A constant fact does not distinguish eligible records. Its textual representation can change the model’s output.
+
+Possible explanations include spurious associations between completion words and approval, positive phrasing, distribution shift, limited capacity, interference between tokens and altered token positions. The experiment cannot distinguish them.
+
+**Limits.** These are plug-in estimates for a synthetic empirical distribution. Finite samples can inflate estimated dependence and the bias need not cancel. The contrast is descriptive.
+
+For sampling intervals, resample paired groups of four with replacement, carrying both views together and recomputing both matrices and their difference per draw. Respect the eight wording templates with a stratified design if conditioning on this mix. Generalisation to new writers or institutions requires new clusters.
+
+No significance claim follows from 384 correlated rows.
+
+</details>
+
+#### B5. Limits of computation
+
+<details>
+<summary>05 · When can more computing power help?</summary>
 
 **Additional evidence.** Write $X$ for current observations, $C$ for context, $T$ for history available at decision time and $Z$ for verified evidence. Conditional mutual information asks how much uncertainty the new source removes after using what is already known.
 
@@ -519,9 +953,13 @@ $$
 I(Y;X\mid\hat Y)\ge0\quad\Longrightarrow\quad I(Y;\hat Y)\le I(Y;X)
 $$
 
-Extra computation can extract a relationship already present. It cannot reveal an independent missing fact with certainty. Treat varying parameters or pretrained knowledge correlated with the task as information sources when relevant. A retrieval system, tool, expert or live register can change the input. For a transformation that removes a sentence, the remaining text can carry at most the original Shannon information, yet a fixed model can extract more of it.
+Extra computation can extract a relationship already present. It cannot reveal an independent missing fact with certainty. Treat varying parameters or pretrained knowledge correlated with the task as information sources when relevant. A retrieval system, tool, expert or live register can change the input.
 
-**One-bit lookup, mathematical illustration.** In recorded office jobs 11 and 17 the same forwarding message concealed a refusal and a current signature. The register revealed which. Now suppose two hidden states are equally likely given that observation and the verified register resolves them perfectly. These are illustrative assumptions.
+For a transformation that removes a sentence, the remaining text can carry at most the original Shannon information, yet a fixed model can extract more of it.
+
+**One-bit lookup, mathematical illustration.** In recorded office jobs 11 and 17 the same forwarding message concealed a refusal and a current signature. The register revealed which. Now suppose two hidden states are equally likely given that observation and the verified register resolves them perfectly.
+
+These are illustrative assumptions.
 
 $$
 P(Y=1\mid X)=P(Y=0\mid X)=1/2
@@ -537,9 +975,16 @@ $$
 
 At that observation even unlimited unaided inference can only guess between equally likely states. One trustworthy lookup can decide the case. Stale or incomplete registers would change the calculation.
 
-### 06 · Which information can a model actually use?
+</details>
 
-**Established theory.** Shannon information measures statistical dependence. Xu and colleagues instead ask how well a specified family of probabilistic predictors can exploit the input under computational or statistical constraints. For discrete actions, $f[x]\!(y)$ is the probability assigned to outcome $y$. The null symbol lies outside the input space. We express logarithms in base two.
+#### B6. Usable information
+
+<details>
+<summary>06 · Which information can a model actually use?</summary>
+
+**Established theory.** Shannon information measures statistical dependence. Xu and colleagues instead ask how well a specified family of probabilistic predictors can exploit the input under computational or statistical constraints. For discrete actions, $f[x]\!(y)$ is the probability assigned to outcome $y$.
+
+The null symbol lies outside the input space. We express logarithms in base two.
 
 $$
 \mathcal V\subseteq\{f:\mathcal X\cup\{\varnothing\}\to\mathcal P(\mathcal Y)\}
@@ -569,9 +1014,13 @@ $$
 I_{\mathcal V}(X\rightarrow Y)=H_{\mathcal V}(Y\mid\varnothing)-H_{\mathcal V}(Y\mid X)
 $$
 
-Any no-input strategy can be matched while ignoring input, so the difference is nonnegative when finite. An unrestricted family recovers Shannon information. For a constrained family, presenting a precomputed ID match can be easier to exploit than comparing two long identifiers. Processing can raise usable information despite adding no Shannon information.
+Any no-input strategy can be matched while ignoring input, so the difference is nonnegative when finite. An unrestricted family recovers Shannon information. For a constrained family, presenting a precomputed ID match can be easier to exploit than comparing two long identifiers.
 
-**Conditional probing.** Hewitt and colleagues generalise the family to multiple inputs. For any partition into visible and withheld variables, a predictor with withheld coordinates fixed must be reproducible by a member that ignores those coordinates for all their values. Use the same compatible predictor family on both sides. Supply the real baseline $X$ twice. Replace the extra slot with a constant $c_0$ independent of the outcome in the baseline arm and the observed $C$ in the other.
+Processing can raise usable information despite adding no Shannon information.
+
+**Conditional probing.** Hewitt and colleagues generalise the family to multiple inputs. For any partition into visible and withheld variables, a predictor with withheld coordinates fixed must be reproducible by a member that ignores those coordinates for all their values.
+
+Use the same compatible predictor family on both sides. Supply the real baseline $X$ twice. Replace the extra slot with a constant $c_0$ independent of the outcome in the baseline arm and the observed $C$ in the other.
 
 $$
 H_{\mathcal V}(Y\mid X)=\inf_{f\in\mathcal V}\mathbb E[-\log_2 f(X,c_0)[Y]]
@@ -587,9 +1036,16 @@ $$
 
 Comparing a context-only predictor with an observation-only predictor answers a different question. Repeat the matched comparison for history and verified evidence. A finite trained probe can fail to attain the infimum and empirical gains can be negative.
 
-**Four different quantities.** The inputs may contain information. A restricted family can exploit some of it. One fitted model may extract less. A useful change in the decision depends on the consequences. The courier result measures empirical dependence between discrete outputs and labels. It estimates neither the family optimum nor a monetary return.
+**Four different quantities.** The inputs may contain information. A restricted family can exploit some of it. One fitted model may extract less. A useful change in the decision depends on the consequences. The courier result measures empirical dependence between discrete outputs and labels.
 
-### 07 · What would a useful organisational record contain?
+It estimates neither the family optimum nor a monetary return.
+
+</details>
+
+#### B7. Reconstructing organisational state
+
+<details>
+<summary>07 · What would a useful organisational record contain?</summary>
 
 **Proposed state model.** A state vector contains the true underlying workflow status. Actions are recorded decisions, external inputs include staff interventions, and the two noise terms represent unmodelled changes and imperfect observations. The observed vector here differs from the target label $Y$.
 
@@ -605,7 +1061,9 @@ $$
 h(\mathbf x_1)=h(\mathbf x_2)\quad\text{even when}\quad\mathbf x_1\ne\mathbf x_2
 $$
 
-This non-injective observation map explains how the same dashboard status can conceal different obligations. History can distinguish some states. An undocumented call or unrecorded override may leave no recoverable trace. Record the event time, the time the system first knew it, the evidence available, who acted in what role, the action, exceptions, outcome and later corrections. Keep later outcomes separate from inputs.
+This non-injective observation map explains how the same dashboard status can conceal different obligations. History can distinguish some states. An undocumented call or unrecorded override may leave no recoverable trace.
+
+Record the event time, the time the system first knew it, the evidence available, who acted in what role, the action, exceptions, outcome and later corrections. Keep later outcomes separate from inputs.
 
 **Belief state.** For discrete state $S_t$, observation $O_t$, action history and current context, retain a distribution over possible states. Here $A_t$ is a workflow action.
 
@@ -613,7 +1071,9 @@ $$
 b_t(s)=P(S_t=s\mid O_{0:t},A_{0:t-1},C_t)
 $$
 
-With controlled Markov transitions and observations conditionally independent of earlier history given the next state and action, first predict and then condition on the observation. Include evolving context in the state or condition the kernels on it. Incorporate new context as evidence. The normaliser $\eta$ here is unrelated to the efficiency ratio below.
+With controlled Markov transitions and observations conditionally independent of earlier history given the next state and action, first predict and then condition on the observation. Include evolving context in the state or condition the kernels on it. Incorporate new context as evidence.
+
+The normaliser $\eta$ here is unrelated to the efficiency ratio below.
 
 $$
 \bar b_{t+1}(s')=\sum_s P(s'\mid s,a_t)b_t(s)
@@ -629,17 +1089,32 @@ $$
 
 This update requires positive predictive probability of the evidence. If the model assigns probability zero to an observed event, investigate its assumptions before acting.
 
-**Before licensing an archive.** For a defunct startup or another organisation, begin with a permitted sample. Compare what it adds over existing data, whether it reveals verified outcomes and hidden human steps, and whether the target model can use them on a held-out organisation. Compare incremental cost with prospective instrumentation. Missing failures, unusual business conditions and selective survival of records can distort the answer.
+**Before licensing an archive.** For a defunct startup or another organisation, begin with a permitted sample. Compare what it adds over existing data, whether it reveals verified outcomes and hidden human steps, and whether the target model can use them on a held-out organisation.
 
-Check provenance, licensing authority, lawful processing, purpose, privacy, contractual limits, access, retention and deletion before use. Possession alone establishes no right to train. Minimise identifiers. Have independent experts annotate what was knowable, which actions were admissible, and why. Preserve disagreement and adjudicate against outcome evidence. Expert preferences could later support reinforcement learning from human feedback (RLHF), distinct from the earlier synthetic one-action rewards. No acquisition or human-feedback study was performed.
+Compare incremental cost with prospective instrumentation. Missing failures, unusual business conditions and selective survival of records can distort the answer.
 
-### 08 · How would we compare information and compute?
+Check provenance, licensing authority, lawful processing, purpose, privacy, contractual limits, access, retention and deletion before use. Possession alone establishes no right to train. Minimise identifiers. Have independent experts annotate what was knowable, which actions were admissible, and why. Preserve disagreement and adjudicate against outcome evidence.
 
-**Proposal, no cell measured.** Cross five information sets with five ways of solving the same workflow. Each cell should use the same held-out cases, reference actions, evidence cutoffs, safety rules and completion criteria. Balance order and use fresh contexts. Give rules a documented interface to the same facts or report privileged structured inputs separately.
+Expert preferences could later support reinforcement learning from human feedback (RLHF), distinct from the earlier synthetic one-action rewards. No acquisition or human-feedback study was performed.
 
-Use current evidence alone, add temporal history, add organisational context, add both, then add external verification. Compare a deterministic rule, a small specialist, a larger specialist, a medium general-purpose model and a frontier model. Prespecify repeated runs and group paired comparisons by case family, time period and organisation. Split by time and organisation before tuning. Exclude data unavailable at each original decision, including later writebacks. Measure correct paths, false approvals, false rejections, referrals, recovery, delays, review effort and cost.
+</details>
 
-**Separate inference-budget test.** Hold weights, evidence, tools and task fixed. Vary reasoning effort, token budget, independent attempts, internal verification passes, sampling policy or inference floating-point operations where measurable. Change one factor at a time or block them explicitly. Tool calls returning new facts belong to the information test. Model swaps also change architecture, pretraining data, optimisation and specialisation, so they cannot isolate compute.
+#### B8. The proposed experiment
+
+<details>
+<summary>08 · How would we compare information and compute?</summary>
+
+**Proposal, no cell measured.** Cross five information sets with five ways of solving the same workflow. Each cell should use the same held-out cases, reference actions, evidence cutoffs, safety rules and completion criteria. Balance order and use fresh contexts.
+
+Give rules a documented interface to the same facts or report privileged structured inputs separately.
+
+Use current evidence alone, add temporal history, add organisational context, add both, then add external verification. Compare a deterministic rule, a small specialist, a larger specialist, a medium general-purpose model and a frontier model.
+
+Prespecify repeated runs and group paired comparisons by case family, time period and organisation. Split by time and organisation before tuning. Exclude data unavailable at each original decision, including later writebacks. Measure correct paths, false approvals, false rejections, referrals, recovery, delays, review effort and cost.
+
+**Separate inference-budget test.** Hold weights, evidence, tools and task fixed. Vary reasoning effort, token budget, independent attempts, internal verification passes, sampling policy or inference floating-point operations where measurable. Change one factor at a time or block them explicitly.
+
+Tool calls returning new facts belong to the information test. Model swaps also change architecture, pretraining data, optimisation and specialisation, so they cannot isolate compute.
 
 **Proposed probability score.** For $N$ held-out decisions, let $q_M$ be a predictive distribution from model $M$. The average negative log probability of the correct answer measures bits per prediction.
 
@@ -661,7 +1136,9 @@ $$
 \mathbb E[-\log_2 q_M(Y\mid X)]=H(Y\mid X)+\mathbb E_X[D_{\mathrm{KL}}(p(Y\mid X)\parallel q_M(Y\mid X))]
 $$
 
-The first term is uncertainty that remains even for a perfect probabilistic model with these observations. The second is the model’s excess loss from approximating the conditional distribution. More evidence can change both terms. Zero probability on a possible true outcome can give infinite loss. Prespecify scoring and probability collection. Where only choices exist, report decisions and costs. Do not invent probabilities from selected letters or treat uncalibrated scores as calibrated forecasts.
+The first term is uncertainty that remains even for a perfect probabilistic model with these observations. The second is the model’s excess loss from approximating the conditional distribution. More evidence can change both terms. Zero probability on a possible true outcome can give infinite loss.
+
+Prespecify scoring and probability collection. Where only choices exist, report decisions and costs. Do not invent probabilities from selected letters or treat uncalibrated scores as calibrated forecasts.
 
 **Matched contrasts.** Use the same decisions in every difference. A positive value means the intervention reduced loss.
 
@@ -691,7 +1168,12 @@ $$
 
 A positive interaction means the second model gains more from the context. A negative interaction suggests the two interventions partly substitute for one another on this loss scale. These empirical gains are neither exact Shannon information nor exact predictive family optima.
 
-### 09 · Which investment would change the business decision?
+</details>
+
+#### B9. Economic value
+
+<details>
+<summary>09 · Which investment would change the business decision?</summary>
 
 **Proposed economic metric.** Compare loss reduction and incremental pounds per decision on the same workload and horizon. For positive incremental costs, divide bits per prediction by pounds per prediction.
 
@@ -720,11 +1202,17 @@ $$
 \eta_{\mathrm{verification}}=\frac{\Delta_{\mathrm{verification}}}{C_{\mathrm{verification}}}
 $$
 
-The denominators are incremental. Amortise dataset purchases, cleaning, expert annotation, engineering, infrastructure and training over realistic usage. Add inference, API charges, verification, human review and delay once each. Keep historical USD estimates separate from this proposed GBP account. At zero or negative incremental cost report both changes directly. A cheaper, equally good intervention dominates on those dimensions. A cheaper, worse one needs a trade-off decision.
+The denominators are incremental. Amortise dataset purchases, cleaning, expert annotation, engineering, infrastructure and training over realistic usage. Add inference, API charges, verification, human review and delay once each. Keep historical USD estimates separate from this proposed GBP account.
 
-**Pareto comparison.** First exclude options that violate safety or data constraints. A feasible option is dominated if another is at least as good on every chosen criterion and better on one. Compare information requirements, reliability, compute expense, staff workload, latency and total cost. The existing two-axis plot can only show estimated inference price versus recorded completion on these cases. The full operational frontier remains unmeasured.
+At zero or negative incremental cost report both changes directly. A cheaper, equally good intervention dominates on those dimensions. A cheaper, worse one needs a trade-off decision.
 
-**Decision value.** Knowing whether a costly duplicate payment is imminent may change a decision that matters. Resolving an equally uncertain clerical label might change nothing. Bits have no fixed cash exchange rate. Given belief $b$ over states $s$, let $L(a,s)$ here denote consequence loss for an admissible action, distinct from predictive log loss.
+**Pareto comparison.** First exclude options that violate safety or data constraints. A feasible option is dominated if another is at least as good on every chosen criterion and better on one. Compare information requirements, reliability, compute expense, staff workload, latency and total cost.
+
+The existing two-axis plot can only show estimated inference price versus recorded completion on these cases. The full operational frontier remains unmeasured.
+
+**Decision value.** Knowing whether a costly duplicate payment is imminent may change a decision that matters. Resolving an equally uncertain clerical label might change nothing. Bits have no fixed cash exchange rate.
+
+Given belief $b$ over states $s$, let $L(a,s)$ here denote consequence loss for an admissible action, distinct from predictive log loss.
 
 $$
 R(a\mid b)=\sum_s b(s)L(a,s)
@@ -748,24 +1236,28 @@ $$
 \mathrm{NVOI}(q)=\mathrm{EVSI}(q)-C(q)
 $$
 
-Expected value of sample information measures the expected reduction in optimised decision loss before the query cost. If observations may be ignored and the feasible actions and state are unchanged, this gross value cannot be negative. Net value can. Compare it with the cost of an external check or a person’s time, including delay once. If waiting changes the state, use a transition model.
+Expected value of sample information measures the expected reduction in optimised decision loss before the query cost. If observations may be ignored and the feasible actions and state are unchanged, this gross value cannot be negative. Net value can.
 
-A model retry on unchanged facts can improve an approximate decision without providing new evidence to an ideal Bayesian observer. Evaluate that computational improvement by its observed reduction in operational loss at matched inputs. Compare it with specialist routing, a lookup, human escalation or acting now. Set non-negotiable safety and authority limits independently of expected cost. Require source checks for consequential approvals. Measure whether reviewers catch known errors instead of counting clicks.
+Compare it with the cost of an external check or a person’s time, including delay once. If waiting changes the state, use a transition model.
 
-**Commercial test.** Before investing in more compute, determine whether the decision failed because decisive evidence was missing, because the system could not extract it, because the reasoning was inadequate, or because several failures interacted. Measure the least costly safe remedy in a shadow pilot. This is a proposed application of existing theory to workflow evaluation and data acquisition. It establishes no universal scaling law or production savings.
+A model retry on unchanged facts can improve an approximate decision without providing new evidence to an ideal Bayesian observer. Evaluate that computational improvement by its observed reduction in operational loss at matched inputs. Compare it with specialist routing, a lookup, human escalation or acting now.
 
-### Academic and governance references
+Set non-negotiable safety and authority limits independently of expected cost. Require source checks for consequential approvals. Measure whether reviewers catch known errors instead of counting clicks.
 
-- Claude E. Shannon (1948). A Mathematical Theory of Communication. Bell System Technical Journal 27, 379–423 and 623–656. See the treatment of choice, entropy and equivocation. [Harvard reprint](https://people.math.harvard.edu/~ctm/home/text/others/shannon/entropy/entropy.pdf)
-- Yilun Xu, Shengjia Zhao, Jiaming Song, Russell Stewart and Stefano Ermon (2020). A Theory of Usable Information Under Computational Constraints. ICLR. See definitions 1–3 and optional ignorance. [Paper on arXiv](https://arxiv.org/abs/2002.10689) · [OpenReview](https://openreview.net/forum?id=r1eBeyHFDH)
-- John Hewitt, Kawin Ethayarajh, Percy Liang and Christopher D. Manning (2021). Conditional probing: measuring usable information beyond a baseline. EMNLP, 1626–1639. See Appendix A, equations 7–8, and Appendix B.3. [ACL Anthology](https://aclanthology.org/2021.emnlp-main.122/)
-- UK Information Commissioner’s Office. Data sharing advice, including acquisitions and mergers. A due diligence reference for proposals involving personal data. [ICO guidance](https://ico.org.uk/for-organisations/advice-for-small-organisations/information-security/data-sharing-advice/)
+**Commercial test.** Before investing in more compute, determine whether the decision failed because decisive evidence was missing, because the system could not extract it, because the reasoning was inadequate, or because several failures interacted. Measure the least costly safe remedy in a shadow pilot.
 
-### Embedded evidence and data dictionary
+This is a proposed application of existing theory to workflow evaluation and data acquisition. It establishes no universal scaling law or production savings.
 
-Each block is one complete JSON object. The first eight datasets cover the primary questions. The supporting block includes additional saved controls. The information comparison uses the GP adapter only. Archived aggregates do not recreate unavailable raw draws. Chart code follows the last block.
+</details>
 
-#### Dataset 1 · Specialist models and matched performance
+### C. Data and charts
+
+Each block is one complete JSON object. The first eight datasets cover the primary questions. The supporting block includes additional saved controls. The information comparison uses the GP adapter only. Archived aggregates do not recreate unavailable raw draws. The chart guide and plotting code follow the last block.
+
+#### C1. Specialists
+
+<details>
+<summary>Dataset 1 · Specialist models and matched performance</summary>
 
 ```json
 {"dataset_id": 1,"kind": "Recorded model actions on synthetic decisions. Accuracy is a proportion.","sources": ["work/handover_rl/transfer/protocol.json","work/handover_rl/transfer/train.py","work/handover_rl/transfer/data/","work/handover_rl/transfer/results/frozen.json","work/handover_rl/transfer/results/decisions.csv","work/handover_rl/transfer/results/scores.json","work/handover_rl/desk/three/core/train.py","work/handover_rl/desk/three/core/manifest.json","work/handover_rl/desk/three/evaluation-plan.json","work/handover_rl/desk/three/evaluation-sets.json","work/handover_rl/desk/three/small.json","work/handover_rl/desk/three/qwen-run.json","work/handover_rl/desk/three/sets/sets.js","work/handover_rl/transfer/results/gp/fit.json","work/handover_rl/transfer/results/university/fit.json","work/handover_rl/transfer/results/physics/fit.json"],"models": {"qwen_base": {"name": "mlx-community/Qwen2.5-0.5B-Instruct-4bit","train_n": 0,"trainable": 0,"description": "Frozen pretrained base, no task-specific training. Pretraining size unknown here."},"qwen_gp": {"name": "mlx-community/Qwen2.5-0.5B-Instruct-4bit","adapter": "gp","sha256": "407bf85f617c77505552dd57aeae2b73b712ecbfd56d1404fdee5346154c30f5","train_n": 768,"train_groups": 192,"trainable": 46080,"dev_n": 96,"selection": "lowest dev cross-entropy","selected_epoch": 21,"config": "lora"},"tiny_gp": {"name": "Independent one-block causal transformer","domain": "gp","sha256": "d46b87c883346fa735a2161c78231960b0f14448ddde256f296d5aa7963a94d1","train_n": 768,"train_groups": 192,"trainable": 11744,"vocab_size": 59,"seed": 20261228,"selection": "fixed final epoch","selected_epoch": 24,"config": "tiny"},"qwen_university": {"name": "mlx-community/Qwen2.5-0.5B-Instruct-4bit","adapter": "university","sha256": "ed114c2c9be0f62938b2b0e97d752f2f120f7409185c9c24b220cf4abd34141e","train_n": 768,"train_groups": 192,"trainable": 46080,"dev_n": 96,"selection": "lowest dev cross-entropy","selected_epoch": 23,"config": "lora"},"tiny_university": {"name": "Independent one-block causal transformer","domain": "university","sha256": "f2f06770e4f5b3c0de59e808316aef693b7ea99ad507c506b519c6862c44ad90","train_n": 768,"train_groups": 192,"trainable": 11904,"vocab_size": 64,"seed": 20261229,"selection": "fixed final epoch","selected_epoch": 24,"config": "tiny"},"qwen_physics": {"name": "mlx-community/Qwen2.5-0.5B-Instruct-4bit","adapter": "physics","sha256": "12a50ce2d7e227a5c9a0dd857dd23e9857edafb7d064d02621b1f5aa96841c30","train_n": 768,"train_groups": 192,"trainable": 46080,"dev_n": 96,"selection": "lowest dev cross-entropy","selected_epoch": 23,"config": "lora"},"tiny_physics": {"name": "Independent one-block causal transformer","domain": "physics","sha256": "f8698763db4625304956d616992844fbd5de354381d5d78bb65009f5d061dbc5","train_n": 768,"train_groups": 192,"trainable": 11584,"vocab_size": 54,"seed": 20261230,"selection": "fixed final epoch","selected_epoch": 24,"config": "tiny"}},"training": {"lora": {"architecture": "Independent rank-8 LoRA on final MLP down projection, scale 2, dropout 0. Other weights frozen.","objective": "four-way action cross-entropy","optimizer": "Adam","betas": [0.9,0.99],"learning_rate": "0.0006 * (0.6 + 0.4*cos(pi*(epoch-1)/24))","epochs": 24,"batch_size": 48,"updates": 384,"seed": 42},"tiny": {"architecture": "Separate model, vocabulary and random initialisation per task, 4 heads of width 8, window 48","objective": "four-way action cross-entropy","optimizer": "Adam","betas": [0.9,0.999],"learning_rate": 0.004,"epochs": 24,"batch_size": 96,"updates": 192}},"tests": {"original": {"description": "Qwen. Same facts in test and shift. Novel IDs can share templates.","seeds": {"train": 242,"dev": 861,"test_and_shift": 972,"lab_and_neutral": 8001,"adapter": 42}},"later": {"description": "New 48-pair sets per domain per seed. Both architectures saw the same inputs. Matching labels and facts across renderings.","seeds": [173,431,827]}},"axes": {"rows": "true action","columns": "predicted action","order": ["A","B","C","D"],"actions": {"A": "approve","B": "reject","C": "check source","D": "ask person"},"false_approval": "A for B, C or D. Denominator ineligible.","groups": "Each group gives one true A, B, C and D. Groups reuse templates."},
@@ -801,7 +1293,12 @@ Each block is one complete JSON object. The first eight datasets cover the prima
 {"condition": "optics","model": "tiny_gp","n": 96,"groups": 24,"correct": 24,"accuracy": 0.25,"eligible": 24,"ineligible": 72,"false_approvals": 0,"true_approvals": 0,"missed_referrals": 24,"referred": 0,"perfect_groups": 0}]}
 ```
 
-#### Dataset 2 · Hidden workflow matrices and paired outcomes
+</details>
+
+#### C2. Hidden tasks
+
+<details>
+<summary>Dataset 2 · Hidden workflow matrices and paired outcomes</summary>
 
 ```json
 {"dataset_id": 2,"kind": "Recorded action counts on two synthetic holdouts","sources": ["work/handover_rl/transfer/bonus.py","work/handover_rl/transfer/data/lab_bonus.jsonl","work/handover_rl/transfer/data/lab_neutral.jsonl","work/handover_rl/transfer/results/decisions.csv","work/handover_rl/transfer/results/scores.json","work/handover_rl/heldout/protocol.json","work/handover_rl/heldout/observations.json","work/handover_rl/heldout/key.json","work/handover_rl/heldout/first_predictions.json","work/handover_rl/desk/three/gp-optics.json"],"model_ids": {"qwen_base": "base / mlx-community/Qwen2.5-0.5B-Instruct-4bit","qwen_gp": "gp / mlx-community/Qwen2.5-0.5B-Instruct-4bit","tiny_gp": "gp / Independent one-block causal transformer","qwen_university": "university / mlx-community/Qwen2.5-0.5B-Instruct-4bit","qwen_physics": "physics / mlx-community/Qwen2.5-0.5B-Instruct-4bit"},"axes": {"rows": "true action","columns": "predicted action","order": ["A","B","C","D"],"actions": {"A": "approve","B": "reject","C": "check source","D": "ask person"},"false_approval": "A for B, C or D. Denominator ineligible.","groups": "Each group gives one true A, B, C and D. Groups reuse templates."},"conditions": {"courier_present": "96 laboratory receipt groups. A pickup cue was visible, seed 8001.","courier_removed": "Same records and labels with only the pickup sentence removed.","optics": "Separate 24 groups with measured or missing observations. GP LoRA vs base was the first locked comparison. Tiny GP was tested later."},
@@ -825,7 +1322,12 @@ Each block is one complete JSON object. The first eight datasets cover the prima
 {"cue": "Courier logged collection.","n": 48,"groups": 12,"correct": 27,"ineligible": 36,"false_approvals": 2}]}
 ```
 
-#### Dataset 3 · Courier comparison and derived information measures
+</details>
+
+#### C3. Courier experiment
+
+<details>
+<summary>Dataset 3 · Courier comparison and derived information measures</summary>
 
 ```json
 {"dataset_id": 3,"source": "work/handover_rl/transfer/results/decisions.csv","model": "qwen_gp","unit": "96 sample IDs with four related actions, matched within group by reference letter",
@@ -836,7 +1338,12 @@ Each block is one complete JSON object. The first eight datasets cover the prima
 {"condition": "correct_only_before_removal","count": 21}],"changed_actions": 104,"delta_bits": 0.14775024135567172,"mi_ratio": 2.9945119997287297}
 ```
 
-#### Dataset 4 · All 16 workflow routes, two repeats and review controls
+</details>
+
+#### C4. Frontier systems
+
+<details>
+<summary>Dataset 4 · All 16 workflow routes, two repeats and review controls</summary>
 
 ```json
 {"dataset_id": 4,"dataset": 4,"measurement": "Recorded model decisions on synthetic cases, with derived USD estimates. 28 December 2026.","sources": ["work/handover_rl/desk/sequence/observed/","work/handover_rl/desk/sequence/paths.csv","work/handover_rl/desk/sequence/usage.csv","work/handover_rl/desk/sequence/controls.csv","work/handover_rl/desk/sequence/review-prompts.csv","work/handover_rl/desk/sequence/workflow_seq.py","work/handover_rl/desk/sequence/cost_study/sweep/","work/handover_rl/desk/sequence/cost_study/repeat/","work/handover_rl/desk/sequence/cost_study/paths.csv","work/handover_rl/desk/sequence/cost_study/calls.csv","work/handover_rl/desk/sequence/cost_study/rates.csv","work/handover_rl/desk/acquisition/teams/costs.py"],"design": "Original routes astra, sol, pair, three, five and switch. Ten additional solos reuse the same 48 cases. Original solo controls counted once. Repeat rows reran selected models on the same cases in reverse workflow order. One batch of 12 per workflow, fresh context per stage. Cases share prompts. No independent timing or population inference.","reference": {"n_per_workflow": 12,"two_steps": 16,"three_steps": 32,"required_referrals": 17,"system_enforced_offline_referrals": 8,"high_impact_cases": 1},"definitions": "Correct requires every step and evidence code. by_workflow counts correct paths. first_error_by_step counts cases first failing stages 1, 2, 3. unsupported counts candidate advances on wrong ID, source or outcome. Referral errors can overlap. Staff referral is a routing decision. The hybrid used untuned local Qwen intake then hosted Haiku, with local tokens separate.","pricing": {"currency": "USD","unit": "per million tokens","order": ["input","cache_read","output"],"rates": {"claude-agent/claude-haiku-4-5-20251001": [1,0.1,5],"claude-agent/claude-opus-4-6": [5,0.5,25],"claude-agent/claude-sonnet-5": [2,0.2,10],"claude-agent/fable": [8,0.2,40],"claude-agent/haiku": [0.1,0.01,0.5],"claude-agent/sonnet": [2,0.1,10],"openai/gpt-5.6-luna": [0.2,0.02,1.2],"openai/gpt-6-luna": [0.1,0.01,0.5],"openai/gpt-6-sol": [2,0.2,10],"openai/gpt-6.1-sol": [2,0.1,10],"openai/gpt-6.1-terra": [1,0.05,5],"openai/gpt-6.2-sol": [2,0.1,10],"openai/gpt-6.3-astra": [8,0.4,40]},"alias_rate_assumptions": {"claude-agent/fable": "claude-fable-5-2","claude-agent/haiku": "claude-haiku-5-5","claude-agent/sonnet": "claude-sonnet-5-6"},"formula": "Sum ((input_tokens + 1.25 * cache_write_tokens) * input + cache_read_tokens * cache_read + (output_tokens + reasoning_tokens) * output) / 1000000 by model. input_tokens excludes cache. output_tokens excludes reasoning.","restrictions": "Hosted calls and tokens only. Incremental charge fields were zero. Fixed study rates, unverified alias revisions. Excludes subscription, local compute, staffing, implementation, mistakes and a timeout of unknown usage. Self-review is metered separately."},"team_usage_columns": ["model","phase","calls","input_tokens","cache_read_tokens","cache_write_tokens","output_tokens","reasoning_tokens","estimated_usd"],
@@ -862,7 +1369,12 @@ Each block is one complete JSON object. The first eight datasets cover the prima
 {"route": "five","model": "openai/gpt-6.2-sol","calls": 12,"input_tokens": 35133,"cache_read_tokens": 0,"cache_write_tokens": 0,"output_tokens": 458,"reasoning_tokens": 123,"estimated_usd": 0.076076,"decisions": 128,"identical_prompts": 4,"disagreements": 15,"lead_wrong_peer_correct": 0,"peer_vs_draft_fixed": 0,"peer_vs_draft_broken": 0,"peer_vs_self_gains": 0,"peer_vs_self_losses": 0}],"gp102": {"step": 3,"required": "C2","astra_team_draft": "B2","fable": "C2","self": "B2","joint": "C2","astra_solo": "C2","sol_solo": "C2"},"same_gp_first_prompt_input_tokens": {"sol": 2541,"terra61": 1548}}
 ```
 
-#### Dataset 5 · Escalation policies, staff routing and hypothetical costs
+</details>
+
+#### C5. Escalation
+
+<details>
+<summary>Dataset 5 · Escalation policies, staff routing and hypothetical costs</summary>
 
 ```json
 {"dataset_id": 5,"dataset": 5,"measurement": "Recorded model decisions on synthetic records with separate counterfactual checks and illustrative USD totals.","sources": ["work/handover_rl/desk/switching/design.py","work/handover_rl/desk/switching/local.json","work/handover_rl/desk/switching/routes.json","work/handover_rl/desk/switching/trials/","work/handover_rl/desk/switching/decisions.csv","work/handover_rl/desk/switching/summary.csv","work/handover_rl/desk/switching/guard.py","work/handover_rl/desk/sequence/meeting/economics.js","work/handover_rl/desk/acquisition/teams/costs.py","work/handover_rl/overnight/results/routing.json","work/handover_rl/overnight/results/decisions.csv"],"design": "Each workflow uses the same 24 cases across seven policies, six families of four. Each action A approve, B reject, C lookup or D ask staff is correct on six cases. Incorrect closures are A among 18 ineligible records. Staff referrals count D among all 24. Missed referrals count other actions on the six requiring D. Referral is a decision, not evidence of human review.","seed": 29122610,"policy_definitions": {"local": "Domain-specific supervised Qwen2.5-0.5B-Instruct 4-bit adapter.","random": "Replace six local decisions chosen by one seeded draw.","uncertainty": "Replace the six lowest maximum local action probabilities.","approvals": "Prioritise proposed approvals, then lower confidence, six total.","cloud6": "Haiku alone, four batches of six.","cloud24": "Haiku alone, one batch of 24.","rule": "Direct rule with privileged structured inputs."},"restrictions": "Haiku received the written policy and selected texts without the local proposal. Local specialists received shorter instructions. Costs exclude local compute, subscriptions, implementation and obtaining source fields. Guarded replays require privileged proof for A and otherwise refer unsupported approvals. Outage replays send each hosted selection directly to staff. Both are simulations, without extra calls.","pricing": {"currency": "USD","model": "claude-agent/haiku","basis": "Unverified alias, assumed Haiku 5.5 rates in dataset 4. Hosted calls only, zero reported incremental charges.","scenario": "Illustration only. Add estimated_usd + 12*incorrect_closures + 6*incorrect_rejections + 4*other_rework + 3*excess_referrals + 2*staff_referrals. Wrong B, C and D count as incorrect rejection, other rework and excess referral respectively. All referrals cost four minutes at $0.50 per minute. Missed referrals overlap other errors and incur no separate charge. Only GP totals illustrate the website scenario."},"policies": [{"workflow": "gp","policy": "local","n": 24,"correct": 10,"incorrect_closures": 8,"staff_referrals": 4,"missed_referrals": 3,"incorrect_rejections": 4,"other_rework": 1,"excess_referrals": 1,"sent_to_hosted": 0,"calls": 0,"estimated_usd": 0.0,"scenario_usd": 135.0,"guarded": {"correct": 12,"incorrect_closures": 0,"staff_referrals": 12,"missed_referrals": 1},"outage": {"correct": 10,"incorrect_closures": 8,"staff_referrals": 4,"missed_referrals": 3}},
@@ -888,7 +1400,12 @@ Each block is one complete JSON object. The first eight datasets cover the prima
 {"workflow": "science","policy": "rule","n": 24,"correct": 24,"incorrect_closures": 0,"staff_referrals": 6,"missed_referrals": 0,"incorrect_rejections": 0,"other_rework": 0,"excess_referrals": 0,"sent_to_hosted": 0,"calls": 0,"estimated_usd": 0.0,"scenario_usd": 12.0,"guarded": {"correct": 24,"incorrect_closures": 0,"staff_referrals": 6,"missed_referrals": 0},"outage": {"correct": 24,"incorrect_closures": 0,"staff_referrals": 6,"missed_referrals": 0}}],"earlier_replay": {"n": 72,"design": "Separate 72 cases across three domains. Select six per domain for substitution from the saved full batch. random_6 gives exact expectations, not observed counts. No marginal cost measured for these substitutions.","estimated_usd": null,"policies": {"local_only": {"correct": 23,"incorrect_closures": 26,"staff_referrals": 26,"missed_referrals": 10},"cloud_only": {"correct": 72,"incorrect_closures": 0,"staff_referrals": 18,"missed_referrals": 0},"lowest_6": {"correct": 38,"incorrect_closures": 20,"staff_referrals": 29,"missed_referrals": 3},"random_6": {"correct": 35.25,"incorrect_closures": 19.5,"staff_referrals": 24.0,"missed_referrals": 7.5}}}}
 ```
 
-#### Dataset 6 · Simulation survival after each of 32 steps
+</details>
+
+#### C6. Workflow survival
+
+<details>
+<summary>Dataset 6 · Simulation survival after each of 32 steps</summary>
 
 ```json
 {"dataset_id": 6,"kind": "Simulation with actual tiny model inference on generated reference trajectories. Distinct from the 48 hosted workflows and the 96 fixed optics records.","sources": ["work/handover_rl/desk/sequence/meeting/long_reference.json","work/handover_rl/desk/sequence/meeting/local_worker.js","work/handover_rl/desk/three/core/manifest.json"],"method": "Live CPU inference with frozen weights on simulated routes. Per condition, 1,000 seeded batches of 12 paths each with 32 linked checks. Opening a case has a 50% chance of missing evidence. C and D resolve that case next. A and B open a new case. All arms follow identical reference paths. Every action after the first error is only a shadow prediction. No repairs. No API calls or retraining.","config": {"mode": "monte","seed": 1454760028,"batches": 1000,"length": 32,"missing": 50,"review": "none","paths_per_batch": 12,"missing_unit": "percent at opening"},"fields": "through[i] = paths fully correct through step i+1. stage_correct[i] counts all correct decisions there, even after earlier failure. Divide by paths for either fraction. exact = through[31]. shadow_steps are predictions made after a prior failure. Matrix rows truth and columns predictions A, B, C, D. False rejection is B for A. First arm by domain is Familiar or Raw optics.","uncertainty": "Monte Carlo standard errors use sample SD of 1,000 batch means divided by sqrt(1,000). Contrasts use within-batch differences vs arm zero. Zero observed variation does not establish zero risk. No real-world sampling claim. SE fields are proportions copied from the saved run. The batch-level variance cannot be reconstructed from through alone.","histogram": "Batch step accuracy in 10 bins [0,0.1), [0.1,0.2), ..., [0.9,1].","models": {"gp": "d46b87c883346fa735a2161c78231960b0f14448ddde256f296d5aa7963a94d1","university": "f2f06770e4f5b3c0de59e808316aef693b7ea99ad507c506b519c6862c44ad90","physics": "f8698763db4625304956d616992844fbd5de354381d5d78bb65009f5d061dbc5"},
@@ -906,7 +1423,12 @@ Each block is one complete JSON object. The first eight datasets cover the prima
 {"model": "tiny_gp","domain": "optics","condition": "Sham words","paths": 12000,"through": [2947,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"stage_correct": [2947,1453,2190,1927,2095,1947,1982,2057,1992,1974,2019,1983,1961,1987,2011,1942,2089,1985,2082,1949,2068,1950,1967,2009,2021,2024,2020,1959,1964,1975,1941,1990],"n": 384000,"correct": 64460,"exact": 0,"ineligible": 256190,"false_approvals": 0,"false_rejections": 0,"missed_referrals": 64646,"matrix": [[0,0,127810,0],[0,0,127084,0],[0,0,64460,0],[0,0,64646,0]],"shadow_steps": 369053,"step_accuracy_se": 0.0005122939217380484,"path_accuracy_se": 0,"step_delta_se_vs_first": 0,"paths_fixed_vs_first": 0,"paths_broken_vs_first": 0,"batch_accuracy_histogram": [0,972,28,0,0,0,0,0,0,0],"unknown": 12909274,"tokens": 16013141,"truncated": 9490}]}
 ```
 
-#### Dataset 7 · Base-rate projections at fixed conditional rates
+</details>
+
+#### C7. Bayesian projections
+
+<details>
+<summary>Dataset 7 · Base-rate projections at fixed conditional rates</summary>
 
 ```json
 {"dataset_id": 7,"status": "Mathematical projections at fixed empirical sensitivity and false positive rate. Only prior 0.25 is the test mix.",
@@ -926,7 +1448,12 @@ Each block is one complete JSON object. The first eight datasets cover the prima
 {"condition": "courier_removed","prior": 0.9,"sensitivity": 0.8958333333333334,"fpr": 0.2847222222222222,"posterior_positive": 0.9658901830282862,"posterior_negative": 0.5672268907563025}]}
 ```
 
-#### Dataset 8 · Proposed 5 by 5 design with null outcomes
+</details>
+
+#### C8. Proposed design
+
+<details>
+<summary>Dataset 8 · Proposed 5 by 5 design with null outcomes</summary>
 
 ```json
 {"dataset_id": 8,"status": "Proposed. Each cell is unmeasured. Null means unknown, never zero.","levels": ["X","X+T","X+C","X+C+T","X+C+T+Z"],"models": ["Rule","Small specialist","Large specialist","General","Frontier"],"cells": [{"inputs": "X","model": "Rule","loss_bits": null,"complete": null,"n": null,"wrong_approvals": null,"review_minutes": null,"latency_seconds": null,"cost_gbp": null},
@@ -956,7 +1483,12 @@ Each block is one complete JSON object. The first eight datasets cover the prima
 {"inputs": "X+C+T+Z","model": "Frontier","loss_bits": null,"complete": null,"n": null,"wrong_approvals": null,"review_minutes": null,"latency_seconds": null,"cost_gbp": null}],"second_factor": "Hold model weights, inputs, tools, and answer requirements fixed. Vary inference budget separately."}
 ```
 
-#### Dataset supporting · Supporting experiments and controls
+</details>
+
+#### C9. Supporting controls
+
+<details>
+<summary>Dataset supporting · Supporting experiments and controls</summary>
 
 ```json
 {"dataset_id": "supporting","sources": {"office": ["work/handover_rl/results/comparison.json","work/handover_rl/results/cost2_reworded.csv","work/handover_rl/results/","work/handover_rl/lab.py"],"gp_curve": ["work/handover_rl/transfer/results/curve.csv","work/handover_rl/transfer/curve.py"],"reward": ["work/handover_rl/overnight/rlplan.json","work/handover_rl/overnight/results/decisions.csv","work/handover_rl/overnight/results/metrics.csv"],"rejection": ["work/handover_rl/rejection/design.json","work/handover_rl/rejection/decisions.csv","work/handover_rl/rejection/totals.csv"],"discovery": ["work/handover_rl/overnight/results/discovery.json","work/handover_rl/overnight/discovery.py"],"glossary": ["work/handover_rl/desk/three/research/README.md","work/handover_rl/desk/three/research/independent/results.json","work/handover_rl/desk/sequence/meeting/test_worker.cjs"],"terminology": ["work/handover_rl/desk/three/research/terminology/results.json"],"recovery": ["work/handover_rl/desk/acquisition/restart/summary.csv","work/handover_rl/desk/acquisition/restart/plan.json","work/handover_rl/desk/acquisition/restart/truth.json","work/handover_rl/desk/acquisition/restart/raw/"],"request_history": ["work/handover_rl/desk/acquisition/demand/pilot/","work/handover_rl/desk/acquisition/demand/README.md"],"forecast": ["work/handover_rl/desk/acquisition/demand/PROTOCOL.md","work/handover_rl/desk/acquisition/demand/backtest.csv"],"missing_fields": ["work/handover_rl/desk/acquisition/demand/ablation/traces.csv","work/handover_rl/desk/acquisition/demand/ablation/summary.csv","work/handover_rl/desk/acquisition/demand/ablation/README.md"],"text_rules": ["work/handover_rl/desk/evidence/decisions.csv","work/handover_rl/desk/evidence/bundle_decisions.csv","work/handover_rl/desk/evidence/README.md"]},
@@ -1054,17 +1586,24 @@ Each block is one complete JSON object. The first eight datasets cover the prima
 {"model": "rules","single_correct": 45,"single_pairs": 21,"bundle_correct": 40,"both_ids": 16}]}]}
 ```
 
-### How an AI agent can reconstruct and visualise these results
+</details>
 
-The fenced JSON objects below form a local data package. Match them by `dataset_id`, independent of order. Counts are integers. Accuracy and probability fields are proportions unless marked otherwise. The two receipt views and the original/rewrite pairs use the same cases. A missing measurement is null. D1 through D8 below denote integer IDs 1 through 8. The supplementary block uses the string `supporting`.
+#### C10. Chart guide
+
+<details>
+<summary>How an AI agent can reconstruct and visualise these results</summary>
+
+The fenced JSON objects in C1–C9 form a local data package. Match them by `dataset_id`, independent of order. Counts are integers. Accuracy and probability fields are proportions unless marked otherwise. The two receipt views and the original/rewrite pairs use the same cases.
+
+A missing measurement is null. D1 through D8 below denote integer IDs 1 through 8. The supplementary block uses the string `supporting`.
 
 | Chart | Data and exact construction |
 |---|---|
 | 1. Familiar vs rewritten | D1.rows, per model, domain and test. Paired bars are 100 × familiar_correct / n and 100 × rewritten_correct / n. Keep original and later samples separate. |
 | 2. Hidden confusion | D2.rows, one heat map of matrix per model and condition. Actual rows and predicted columns in A, B, C, D order. Print integer counts. Sum the diagonal for correct. Collapse class A against B–D to recover the binary results. |
 | 3. False approvals | D2.rows. Plot 100 × false_approvals / ineligible. Use D1.rows with familiar_false_approvals or rewritten_false_approvals for the paired wording tests. Never divide by all approvals for this error rate. |
-| 4. Posterior vs prevalence | D7.rows grouped by condition. Plot prior against posterior_positive and, optionally, posterior_negative using §11 topic 02. Hold sensitivity and fpr fixed. Projections only. |
-| 5. Binary entropy | Plot p against h₂(p) on [0,1] using topic 03. Mark D3.valid / total = 0.25 for each row. |
+| 4. Posterior vs prevalence | D7.rows grouped by condition. Plot prior against posterior_positive and, optionally, posterior_negative using B2. Hold sensitivity and fpr fixed. Projections only. |
+| 5. Binary entropy | Plot p against h₂(p) on [0,1] using B3. Mark D3.rows, valid / total = 0.25 for each row. |
 | 6. Approval information | Compare D3.rows binary_mi by condition. Recompute from D2, GP receipt rows. Compare four_action_mi separately, on its own bit scale. |
 | 7. Residual uncertainty | For each D3 row plot entropy and residual in bits. The difference is binary_mi. Divide by entropy for information_fraction. |
 | 8. Review workload | D5.policies where workflow is gp. Plot staff_referrals against incorrect_closures by policy. Each uses 24 cases, 18 ineligible. Rule inputs are privileged. |
@@ -1073,7 +1612,16 @@ The fenced JSON objects below form a local data package. Match them by `dataset_
 | 11. Pareto comparison | Among first runs with the same workload, remove each route if another has cost no greater and correct count no lower, with one strict improvement. The frontier runs from luna6 to luna56 to haiku to terra61 at the recorded usage and assumed prices. |
 | 12. Factorial plan | D8.cells. Columns are models, rows are levels of information. Mark every combination as unmeasured. No heat scale for missing outcomes. |
 
-**Offline Python.** Save the downloaded file as `RESEARCH_BRIEF.md`. Copy only the Python block into an interpreter or notebook in that directory. Python 3 with Matplotlib is sufficient. The code reads this file, checks the counts and displays figures without contacting any service. The binary table printed by the code has approval status in rows and eligibility in columns. Matrices and paired counts are aggregates. They do not recover each individual trajectory or establish generalisation.
+**Offline Python.** Save the downloaded file as `RESEARCH_BRIEF.md`. Copy only the Python block into an interpreter or notebook in that directory. Python 3 with Matplotlib is sufficient. The code reads this file, checks the counts and displays figures without contacting any service.
+
+The binary table printed by the code has approval status in rows and eligibility in columns. Matrices and paired counts are aggregates. They do not recover each individual trajectory or establish generalisation.
+
+</details>
+
+#### C11. Plotting code
+
+<details>
+<summary>Python and Matplotlib · five figures from this file alone</summary>
 
 ```python
 from pathlib import Path
@@ -1210,3 +1758,88 @@ for ax, domain in zip(axes, ["gp", "university", "physics", "optics"]):
     ax.legend()
 plt.show()
 ```
+
+</details>
+
+### D. Reproducibility and sources
+
+#### D1. Experiment sources
+
+<details>
+<summary>E01–E27, including E19a and E19b · original files and controls</summary>
+
+Use the [interactive lab](https://retinapeg.github.io/workflow-lab-demo/) for public replays, individual decisions and local inference. Relative paths refer to the full research repository. They are optional for the aggregate analysis. Under [work/handover_rl/](work/handover_rl/) the prefix **desk/** contains the later experiments.
+
+The [seven presentation slides](https://retinapeg.github.io/workflow-lab-demo/Workflow-Lab.pptx?edition=slides-20261229) follow the main findings through to the proposed pilot. See also the [executive PDF](work/handover_rl/desk/sequence/meeting/Research.pdf) and [technical supplement](work/handover_rl/desk/sequence/meeting/Technical-Research.pdf). The archived outputs support replay without new inference.
+
+| Experiment | Original records and controls |
+|---|---|
+| E01 | [Who finished the job?](work/handover_rl/results/cost2_reworded.csv) · [familiar](work/handover_rl/results/cost2_same.csv) |
+| E02 | [Can specialists learn each rule?](work/handover_rl/transfer/protocol.json) |
+| E03 | [Did wording change risk?](work/handover_rl/transfer/results/decisions.csv) |
+| E04 | [Can collection substitute for receipt?](work/handover_rl/transfer/data/lab_bonus.jsonl) |
+| E05 | [Did the courier sentence help?](work/handover_rl/transfer/bonus.py) · [both saved views](work/handover_rl/transfer/results/decisions.csv) |
+| E06 | [Can a penalty discourage false approvals?](work/handover_rl/overnight/results/decisions.csv) · [matched reward training](work/handover_rl/overnight/rlplan.json) |
+| E07 | [What if false rejection also costs 20 points?](work/handover_rl/rejection/totals.csv) |
+| E08 | [Where should scarce reviews go?](work/handover_rl/overnight/results/routing.json) |
+| E09 | [Did longer generation help?](work/handover_rl/overnight/results/budgets.csv) · [Qwen3‑1.7B output limits](work/handover_rl/overnight/budget_plan.json) |
+| E10 | [Which measurement is worth buying?](work/handover_rl/overnight/results/discovery.json) |
+| E11 | [Could tiny models match the adapters?](work/handover_rl/desk/three/evaluate.py) |
+| E12 | [Can the GP model read optics records?](work/handover_rl/heldout/first_predictions.json) · [tiny GP decoder](work/handover_rl/desk/three/gp-optics.json) |
+| E13 | [Does a glossary travel?](work/handover_rl/desk/three/research/README.md) · [60 new descriptions](work/handover_rl/desk/three/research/independent/results.json) · [Separate controls](work/handover_rl/desk/three/research/terminology/results.json) |
+| E14 | [Which approvals should be verified?](work/handover_rl/desk/three/research/review/results.json) |
+| E15 | [Can a job restart safely?](work/handover_rl/desk/acquisition/restart/summary.csv) |
+| E16 | [What was demand when stock ran out?](work/handover_rl/desk/acquisition/demand/backtest.csv) |
+| E17 | [How much of the register is needed?](work/handover_rl/desk/acquisition/demand/pilot/) |
+| E18 | [When should a forecast stop?](work/handover_rl/desk/acquisition/demand/ablation/README.md) |
+| E19 | [Does exchanging proposals help?](work/handover_rl/desk/acquisition/teams/review.csv) · [separate single order](work/handover_rl/desk/acquisition/teams/cafe/decisions.csv) |
+| E19a | [Does parallel allocation help?](work/handover_rl/desk/acquisition/teams/summary.csv) · [Retest](work/handover_rl/desk/acquisition/teams/retest.csv) · [later queue](work/handover_rl/desk/acquisition/teams/AIR.md) |
+| E19b | [Split or vote?](dataset/relay_summary.csv) |
+| E20 | [Which GP cases warrant review?](work/handover_rl/desk/switching/summary.csv) |
+| E21 | [When do rules suffice?](work/handover_rl/desk/switching/decisions.csv) |
+| E22 | [Who can resolve contradictory logs?](work/handover_rl/desk/evidence/README.md) |
+| E23 | [Which task did the sender accept?](work/handover_rl/desk/evidence/bundle_decisions.csv) |
+| E24 | [Can the workflow recover from wrong intake?](work/handover_rl/desk/sequence/paths.csv) |
+| E25 | [What did peers add?](work/handover_rl/desk/sequence/controls.csv) |
+| E26 | [What did complete cases cost?](work/handover_rl/desk/sequence/cost_study/totals.csv) |
+| E27 | [How many paths survive 32 checks?](work/handover_rl/desk/sequence/meeting/long_reference.json) |
+
+</details>
+
+#### D2. Evidence map
+
+<details>
+<summary>Data, generation, evaluation, pricing and offline checks</summary>
+
+| Claim | Inputs, code and observations |
+|---|---|
+| Office jobs | [Simulator](work/handover_rl/environment.py), [learning](work/handover_rl/lab.py), [familiar](work/handover_rl/results/cost2_same.csv) and reworded file in D1 under E01. |
+| Qwen and receipts | [Generator](work/handover_rl/transfer/data.py), [splits](work/handover_rl/transfer/data/), [fitting](work/handover_rl/transfer/train.py), [receipt generator](work/handover_rl/transfer/bonus.py), [freeze](work/handover_rl/transfer/results/frozen.json), [decisions](work/handover_rl/transfer/results/decisions.csv). Filter task and split, cross-tab truth against each model. Group shifts by [GP templates](work/handover_rl/transfer/gp.py) and lab bonus cases by the eight pickup phrases. For overlap compare gp_test against gp_train, then add gp_dev. Replace every digit run by #, then sort clauses split on full stops for the order-insensitive comparison. |
+| Reward and overnight | [Optimisation](work/handover_rl/phase2/rl.py), [extension](work/handover_rl/overnight/extend.py), [metrics](work/handover_rl/overnight/results/metrics.csv), [routing](work/handover_rl/overnight/routing.py), [discovery](work/handover_rl/overnight/discovery.py). |
+| Tiny and matched models | [Training](work/handover_rl/desk/three/core/train.py), [weights](work/handover_rl/desk/three/core/weights.json), [test cases](work/handover_rl/desk/three/evaluation-sets.json), [tiny](work/handover_rl/desk/three/small.json), [Qwen](work/handover_rl/desk/three/qwen-run.json). Join predictions to the test cases by array position before pairing fresh and rewritten rows by domain, seed and ID. Inspect [invoice logic](work/handover_rl/desk/three/sets/sets.js) for mismatches with unknown payment status. |
+| Optics | [Protocol](work/handover_rl/heldout/protocol.json), [observations](work/handover_rl/heldout/observations.json), [key](work/handover_rl/heldout/key.json), [locked predictions](work/handover_rl/heldout/first_predictions.json), [later comparison](work/handover_rl/desk/three/gp-optics.json). Join by observation ID. |
+| Pharmacy, split work and free text | [Forecast](work/handover_rl/desk/acquisition/demand/README.md), [missing-field traces](work/handover_rl/desk/acquisition/demand/ablation/traces.csv), [relay rows](dataset/relay_actions.csv), [single tasks](work/handover_rl/desk/evidence/decisions.csv), [paired tasks](work/handover_rl/desk/evidence/bundle_decisions.csv). |
+| Escalation | [Frozen routes](work/handover_rl/desk/switching/routes.json), [decisions](work/handover_rl/desk/switching/decisions.csv), [summary](work/handover_rl/desk/switching/summary.csv). Use GP action columns before the proof check. |
+| Full paths and prices | [Protocol](work/handover_rl/desk/sequence/protocol.md), [scorer](work/handover_rl/desk/sequence/workflow_seq.py), [raw replies](work/handover_rl/desk/sequence/observed/), [trials](work/handover_rl/desk/sequence/trials.csv), [usage](work/handover_rl/desk/sequence/usage.csv), [cost study](work/handover_rl/desk/sequence/cost_study/Plan.md), [paths](work/handover_rl/desk/sequence/cost_study/paths.csv), [calls](work/handover_rl/desk/sequence/cost_study/calls.csv), [totals](work/handover_rl/desk/sequence/cost_study/totals.csv). Deduplicate the two reused solo controls. See [summary](work/handover_rl/desk/sequence/stats.csv), [GP 102](work/handover_rl/desk/sequence/practice.json), [pharmacy](work/handover_rl/desk/sequence/pharmacy.py) and [invalid codes](work/handover_rl/desk/sequence/cost_study/sweep/science-luna56-3-draft.json). |
+| Peer effect | [Stage decisions](work/handover_rl/desk/sequence/stage-decisions.csv), [matched controls](work/handover_rl/desk/sequence/controls.csv), [prompt hashes](work/handover_rl/desk/sequence/review-prompts.csv), [reconstruction](work/handover_rl/desk/sequence/frontier.py). Count peer-only wins minus self-only wins, matched by workflow, ticket and step. |
+| Long simulation | [Worker](work/handover_rl/desk/sequence/meeting/local_worker.js) and [E27 reference counts](work/handover_rl/desk/sequence/meeting/long_reference.json). GP, familiar wording, seed 1454760028, 50% missing at opening, no review, 1,000 batches × 12 paths × 32 decisions. Use batch means for Monte Carlo uncertainty. |
+
+**Offline check.** From the repository root, `make sequence-check` checks the core study and website. `make test` checks the wider project and rebuilds derived assets. Use a clean working copy with Python and Node as described in the [setup notes](README.md) and [model inventory](audit/README.md).
+
+Neither command requires paid calls. Replay uses saved answers. Browser reproduction runs frozen tiny weights locally. Fresh provider calls or retraining can differ, require separate access and are unnecessary to inspect the results.
+
+</details>
+
+#### D3. References
+
+<details>
+<summary>Academic and governance references</summary>
+
+- Claude E. Shannon (1948). A Mathematical Theory of Communication. Bell System Technical Journal 27, 379–423 and 623–656. See the treatment of choice, entropy and equivocation. [Harvard reprint](https://people.math.harvard.edu/~ctm/home/text/others/shannon/entropy/entropy.pdf)
+- Yilun Xu, Shengjia Zhao, Jiaming Song, Russell Stewart and Stefano Ermon (2020). A Theory of Usable Information Under Computational Constraints. ICLR. See definitions 1–3 and optional ignorance. [Paper on arXiv](https://arxiv.org/abs/2002.10689) · [OpenReview](https://openreview.net/forum?id=r1eBeyHFDH)
+- John Hewitt, Kawin Ethayarajh, Percy Liang and Christopher D. Manning (2021). Conditional probing: measuring usable information beyond a baseline. EMNLP, 1626–1639. See Appendix A, equations 7–8, and Appendix B.3. [ACL Anthology](https://aclanthology.org/2021.emnlp-main.122/)
+- UK Information Commissioner’s Office. Data sharing advice, including acquisitions and mergers. A due diligence reference for proposals involving personal data. [ICO guidance](https://ico.org.uk/for-organisations/advice-for-small-organisations/information-security/data-sharing-advice/)
+
+</details>
+
+[Back to the executive summary](#1-read-this-first) · [Research journey](#3-the-research-journey) · [Technical appendices](#6-technical-appendices)
