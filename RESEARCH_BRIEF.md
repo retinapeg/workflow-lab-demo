@@ -27,14 +27,14 @@ I investigated where AI could reduce work in NHS operations, university administ
 
 I trained six small models. All six lost accuracy when the same facts were reworded. In a separate test of 16 systems, Terra 6.1 was the cheapest to score 48/48 at the assumed token prices. That score included 17 referrals to staff. We did not measure subsequent resolution.
 
-I recommend a trial on one university invoice queue. Finance would retain payment authority while a rule and a specialist independently check the same invoices. Theory One could then judge whether better records, more computation or human review would reduce the total cost of resolving a case.
+I recommend collecting live data from one university invoice queue. Finance would retain payment authority while a rule and a specialist independently check the same invoices. Theory One could then judge whether better records, more computation or human review would reduce the total cost of resolving a case.
 
 ### 2. Key deliverables
 
 - **Workflow tests.** Synthetic case generators with separate answer keys, paired rewrites and withheld tasks. The multistep tests recorded where each case first went wrong. [Workflow evidence](#a5-complete-workflows-and-costs)
 - **Trained models.** Three specialist adapters on a pretrained Qwen model and three tiny transformers trained from scratch. Each business area had one of each. [Training and controls](#a2-specialist-models)
 - **Evaluation and costs.** Recorded decisions from rules, individual models and teams, with comparisons of escalation, self-review and peer review. Token estimates and illustrative error costs are separate. [Review policies](#a4-review-policies) · [Complete workflows](#a5-complete-workflows-and-costs)
-- **Research materials.** [Interactive lab](https://retinapeg.github.io/workflow-lab-demo/) · [Executive PDF](https://retinapeg.github.io/workflow-lab-demo/Research.pdf?edition=executive-20261228b) · [Seven slides](https://retinapeg.github.io/workflow-lab-demo/Workflow-Lab.pptx?edition=slides-20261229) · [Technical supplement](https://retinapeg.github.io/workflow-lab-demo/Technical-Research.pdf) · [Embedded datasets and plotting code](#c-data-and-charts)
+- **Research materials.** [Interactive lab](https://retinapeg.github.io/workflow-lab-demo/) · [Research summary · PDF](https://retinapeg.github.io/workflow-lab-demo/Research.pdf?edition=decision-20261229) · [Seven slides](https://retinapeg.github.io/workflow-lab-demo/Workflow-Lab.pptx?edition=slides-20261229) · [Technical supplement](https://retinapeg.github.io/workflow-lab-demo/Technical-Research.pdf) · [Embedded datasets and plotting code](#c-data-and-charts)
 
 ### 3. Principal findings
 
@@ -78,6 +78,40 @@ Copy the text below if you would like an independent review.
 2. **Record each decision through to resolution.** With permission, capture the source, time, evidence available, action, exception, correction, reviewer checks, minutes spent and final ledger outcome. Remove identifiers before reuse.
 3. **Compare the current process, a rule and a specialist.** Use the same unseen invoices. Count duplicate releases, missed invoices, delays and rework. Include the cost of obtaining trusted fields and resolving referrals.
 4. **Fund the next test according to the failure.** For missing evidence, test a lookup. For overlooked evidence, test clearer wording or specialist training. Compare a second attempt with peer review at matched budgets on the remaining hard cases. Test transfer at a second organisation before expanding.
+
+**How much state is enough?** In E01, office jobs 11 and 17 shared a forwarding message. A register distinguished refusal from acceptance. If two cases look identical to the system but require different actions, a decision-relevant fact is missing or the labels need checking.
+
+- **Reconstruct the decision.** Compare the written procedure with staff observation and time-stamped records. Capture permitted evidence only. Link case and event IDs, event and recording times, source versions, prior commitments, dependencies, overrides, actions and corrections. Mark whether each fact was available then.
+- **Look for counterexamples.** Pair similar cases with different outcomes. Ask a second reviewer to replay unseen cases using only the recorded evidence. Check disagreements against an independent source and the final ledger. Distinguish missing evidence from evidence the reviewer overlooked.
+- **Define a stopping rule.** Block release on absent, stale or conflicting proof. Name the person who must resolve it. Count cases with sufficient evidence, unresolved discrepancies, unrecorded interventions and time to repair. Repeat after process changes. Finite observations cannot establish complete knowledge of an organisation.
+
+**Capital allocation · live data first.** The chosen direction is to observe one paying finance partner before buying historical records. The study did not directly compare the two data sources. In pharmacy case 403, the selected record determined which evidence the next model saw. A final status alone could hide why that happened or who fixed it.
+
+<details>
+<summary>How to allocate USD 100,000 · options, trade-offs and conditions for changing course</summary>
+
+- **A · History first.** License operational records or acquire relevant assets from discontinued firms. Inspect a permitted sample for case volume, date coverage, decision provenance, undocumented interventions, missing failures, independently verified outcomes, cleaning costs and rights to reuse the records.
+- **B · Paying partner first.** Put an engineer alongside one finance team. Follow one invoice queue without releasing payments. Observe interventions, checks, downstream losses and recovery. Ask whether the buyer will pay for a specific improvement.
+- **C · Staged hybrid.** Use B to specify which events and outcomes matter. Buy history only if it adds useful coverage to the partner data and a sample meets that specification.
+
+| Decision criterion | A · Buy history first | B · Find a paying partner | C · Partner, then targeted history |
+|---|---|---|---|
+| Time to useful evidence | After rights and cleaning | Once staff grant access | Pilot first, transfer later |
+| Chance of revenue | No buyer test | Direct test of payment | Test payment before buying data |
+| Cost of usable evidence | Unknown yield per record | Engineer and staff time | Pilot plus targeted sample |
+| Hidden interventions | May be absent from logs | Observe staff corrections | Use observed gaps to screen data |
+| Error propagation | Needs linked events | Follow cases to closure | Compare live and past failures |
+| Generalisation | Breadth depends on sources | One organisation | Test a second source |
+| Ownership and reuse | Negotiate licence scope | Agree partner permissions | Secure both sets of rights |
+| Lasting advantage | Rare, reusable histories | Workflow expertise | Reusable tests if rights allow |
+| Downside | Stranded purchase | Bespoke service costs | Two integration efforts |
+| Reversibility | Low after purchase | Stop at pilot boundary | Release funds in stages |
+
+**Recommendation and assumptions.** Start with B. Use C only if a specific gap emerges. Set provisional ceilings of USD 15,000 for discovery, 25,000 for the pilot and 20,000 for sample validation. Hold 40,000 in reserve. The total is USD 100,000, with the last 60,000 uncommitted. These amounts are planning assumptions. No prices, sales probabilities or returns were established.
+
+Ask for a fee and permission to observe a real exception first. Stay with B if partner records suffice. Switch to A if a buyer already confirms the need and a licensed sample supplies the necessary histories and outcomes more cheaply. Stop if there is no willingness to pay. Compare the cost per verified, reusable case after cleaning and adjudication.
+
+</details>
 
 <details>
 <summary>Further research · proposed tests and mathematical rationale</summary>
@@ -421,7 +455,7 @@ I separated exchanging proposals, dividing work and voting. I then compared rule
 - **Question** How often did an entire path stay correct?
 - **Method** I simulated 1,000 matched batches of 12 paths per condition using frozen tiny models. I compared individual checks with error-free paths of increasing length.
 - **Result** Familiar GP wording gave 373,228/384,000 correct checks (97.2%). Of 12,000 paths, 6,138 survived 24 checks (51.15%) and 4,943 survived 32 (41.2%, batch Monte Carlo standard error 0.45 percentage points).
-- **Interpretation** Later checks followed the reference even after mistakes. No repair was possible. Raising a step rate to the 32nd power assumes independent, equally reliable steps.
+- **Interpretation** Later checks followed the reference even after mistakes. No repair was possible. The power rule requires constant reliability conditional on a correct prefix. Independence with equal accuracy is sufficient. [Derivation](#f-continuous-operational-reliability)
 - **Next** A pilot would need to measure recovery and staff effort. The later reanalysis asks when better evidence might avert the first mistake.
 
 </details>
@@ -434,7 +468,7 @@ That increase describes how well an approval distinguished eligible from ineligi
 
 ## 8. Technical appendices
 
-[Study designs and results](#a-study-designs-and-results) · [Mathematics](#b-mathematical-derivations) · [Datasets and charts](#c-data-and-charts) · [Sources](#d-reproducibility-and-sources) · [Observability](#e-further-research-on-workflow-observability)
+[Study designs and results](#a-study-designs-and-results) · [Mathematics](#b-mathematical-derivations) · [Datasets and charts](#c-data-and-charts) · [Sources](#d-reproducibility-and-sources) · [Observability](#e-further-research-on-workflow-observability) · [Continuous operation](#f-continuous-operational-reliability)
 
 This file contains the aggregate evidence and plotting code. The repository is needed to inspect original prompts, rescore individual records or retrain the models. In a plain-text reader, search for an experiment ID, appendix heading or dataset number.
 
@@ -2994,6 +3028,156 @@ Predefine the smallest useful difference, safety limits, independent units, requ
 | First test | Replay an authorised, minimised invoice sample without releasing payments. |
 
 **Before asking how intelligent an agent needs to be, we should establish how observable its environment needs to be.**
+
+</details>
+
+### F. Continuous operational reliability
+
+<details>
+<summary>How an early choice changes later evidence, what learning changes and what recovery requires</summary>
+
+**Scope.** This interpretation connects E24 and E27 to the existing proposals in Appendix E. The experiments did not establish that an agent can operate continuously or recover safely.
+
+#### F1. What must the agent remember?
+
+Start with a deterministic transition. A state $S_t$ is sufficient when the past adds no predictive information once the present state is known. In this representation the dynamics are Markovian.
+
+$$
+S_{t+1}=f(S_t).
+$$
+
+Allow an operational action $A_t$ and external uncertainty $\epsilon_t$.
+
+$$
+S_{t+1}=f(S_t,A_t,\epsilon_t).
+$$
+
+For a controlled Markov model, the transition law given state and action must be independent of earlier history. The notation alone does not guarantee this. Persistent disturbances may have to enter the state.
+
+An observation $O_t$ can omit the event that matters. Two identical stock counts can conceal different prior reservations. For some histories with positive probability, the following distributions can differ.
+
+$$
+P(O_{t+1}\mid O_t,A_t)
+\neq
+P(O_{t+1}\mid O_{1:t},A_{1:t}).
+$$
+
+Let $M_t$ summarise history before the current observation. A policy chooses the action and updates its memory for the next step.
+
+$$
+A_t=\pi(O_t,M_t),\qquad M_{t+1}=g(M_t,O_t,A_t).
+$$
+
+Under a specified partially observed Markov model, a belief state can summarise the posterior over the current state.
+
+$$
+b_t(s)=P(S_t=s\mid O_{1:t},A_{1:t-1}).
+$$
+
+With a known transition kernel $K$, observation likelihood $L$ and discrete state, prediction and conditioning give
+
+$$
+b_{t+1}(s')=
+\frac{L(O_{t+1}\mid s',A_t)\sum_s K(s'\mid s,A_t)b_t(s)}
+{\sum_u L(O_{t+1}\mid u,A_t)\sum_s K(u\mid s,A_t)b_t(s)}.
+$$
+
+This requires a positive denominator and the stated observation structure. A learned memory may approximate a sufficient state. No amount of memory can distinguish two histories that produce identical evidence without another source.
+
+Capture the decision-time record, transaction history, dependencies, previous interventions, reservations, reversals and later consequences. Keep later outcomes separate from the inputs available to the decision maker.
+
+#### F2. Why learning cannot undo an action
+
+**Recorded example · E24.** In pharmacy case 403, unadapted Qwen picked cancelled order 67932 instead of current order 69732. Haiku returned the selected order before the stock check. The current order required two packs. All three were reserved. The correct route was urgent human review. These were synthetic decisions.
+
+**Learning.** For training iteration $k$, learning rate $\eta$, parameters $\theta$ and differentiable objective $\mathcal L$, a gradient step is
+
+$$
+\theta_{k+1}=\theta_k-\eta\nabla_\theta\mathcal L(\theta_k).
+$$
+
+Backpropagation through time unfolds a differentiable recurrence. For $h_{t+1}=r_\theta(h_t,x_t)$, fixed inputs and initial state independent of $\theta$, let $D_t=\partial h_t/\partial\theta$. Then
+
+$$
+D_0=0,\qquad
+D_{t+1}=\frac{\partial r_\theta}{\partial h_t}D_t+
+\frac{\partial r_\theta}{\partial\theta}.
+$$
+
+For $\mathcal L=\sum_{t=1}^{T}\ell_t(h_t,\theta)$ the chain rule yields
+
+$$
+\nabla_\theta\mathcal L=
+\sum_{t=1}^{T}\left(D_t^\top\nabla_{h_t}\ell_t+
+\partial_\theta\ell_t\right).
+$$
+
+Here the last term is the direct parameter gradient holding the hidden state fixed. Backpropagation computes these contributions in reverse order. A later loss can assign credit to earlier computations if the objective, model and learning procedure support that connection.
+
+**Recovery.** A parameter update changes future behaviour. It does not reopen case 403, reverse a payment, restore a missed deadline or release incorrectly allocated stock. Each requires an authorised operational remedy, and some consequences persist.
+
+#### F3. How a perturbation can travel
+
+In a differentiable approximation about a reference trajectory, hold the external noise fixed. Define $J_t=\partial f/\partial S_t$ and $B_t=\partial f/\partial A_t$ at the reference point. First-order expansion gives
+
+$$
+\delta S_{t+1}\approx J_t\delta S_t+B_t\delta A_t.
+$$
+
+Write $\Phi(t,s)=J_{t-1}\cdots J_s$ for $t>s$ and $\Phi(s,s)=I$. Iterating gives
+
+$$
+\delta S_T\approx\Phi(T,0)\delta S_0+
+\sum_{j=0}^{T-1}\Phi(T,j+1)B_j\delta A_j.
+$$
+
+The ordered products can damp or amplify a disturbance. With feedback, later action differences also depend on the changed state or memory. A smooth state-feedback policy would give a local closed-loop Jacobian $J_t+B_t\,\partial\pi/\partial S_t$.
+
+Record selection and workflow termination are discrete branches. There is no measured derivative for case 403. Inspect the event trace and the evidence that remained reachable. A local approximation cannot price a missed deadline or prove causation.
+
+#### F4. Completing a sequence
+
+Let $C_t$ mean that check $t$ was correct. The chain rule, provided each conditioning prefix has positive probability, gives
+
+$$
+P\left(\bigcap_{t=1}^{T} C_t\right)=
+\prod_{t=1}^{T}P(C_t\mid C_1,\ldots,C_{t-1}).
+$$
+
+The first factor is $P(C_1)$. If every conditional probability along the correct prefix equals $p$, then
+
+$$
+P(\text{success})=p^T.
+$$
+
+Independent checks with common accuracy suffice. Equal marginal accuracy alone does not. Using the pooled check rate as $p$ is an additional assumption.
+
+**Recorded simulation · E27.** The frozen tiny GP transformer used familiar wording on 1,000 matched batches of 12 reference paths. The batch is the unit for Monte Carlo uncertainty. Each path contained 32 checks.
+
+| Quantity | Reconstruction | Interpretation |
+|---|---|---|
+| Pooled correct checks | 373,228 / 384,000 = 97.1948% | Includes predictions after an error |
+| Correct through 24 | 6,138 / 12,000 = 51.15% | All checks so far correct |
+| Correct through 32 | 4,943 / 12,000 = 41.1917% | 41.2% rounded, batch Monte Carlo standard error 0.45 percentage points |
+| Constant-rate illustration | $(373228/384000)^{32}\approx 0.40232$ | 40.23% under an assumption, distinct from the recorded 41.2% |
+
+Let $n_t$ count paths still correct after check $t$, with $n_0=12000$. Multiplying empirical survival ratios cancels intermediate counts exactly.
+
+$$
+\prod_{t=1}^{32}\frac{n_t}{n_{t-1}}=
+\frac{4943}{12000}.
+$$
+
+E27 continued on the reference path after failure. It measured survival without recovery. E24 let the model's selection change the next evidence. The first measures accumulated exposure to failure. The second demonstrates a specific downstream consequence. Neither estimates the long-run rate of unresolved incidents.
+
+#### F5. What continuous operation would require
+
+- **Detect and contain.** Independently verify identity and prerequisites. Isolate suspect cases, block dependent actions and retain checkpoints.
+- **Reconcile.** Compare internal state with the authoritative register. Make retries idempotent so repeating a request cannot duplicate its effect.
+- **Recover.** Prefer reversible actions. Define compensating transactions, human escalation, ownership and recovery policies for each exception.
+- **Monitor.** Track unresolved errors, age, recurrence, time to repair and downstream exposure. Require evidence of resolution before closure.
+
+The objective is to bound harm and restore service. A historical log may omit the person who prevented a loss. Observing that intervention with a partner could reveal which evidence to require before buying historical records. This commercial hypothesis remains untested.
 
 </details>
 
