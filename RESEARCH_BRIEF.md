@@ -82,6 +82,8 @@ Copy the text below if you would like an independent review.
 <details>
 <summary>Further research · proposed tests and mathematical rationale</summary>
 
+[Workflow observability, the receipt example and ten proposed studies](#e-further-research-on-workflow-observability)
+
 **Which buys more reliable decisions per pound, a better observation or more computation?** The tests below are proposals. The mathematical tools are established. Their value for a particular organisation remains to be tested.
 
 - **Bayesian reliability.** Measure how often real cases qualify and how that changes the chance that an approval is justified. [B2](#b2-bayesian-reliability)
@@ -432,7 +434,7 @@ That increase describes how well an approval distinguished eligible from ineligi
 
 ## 8. Technical appendices
 
-[Study designs and results](#a-study-designs-and-results) · [Mathematics](#b-mathematical-derivations) · [Datasets and charts](#c-data-and-charts) · [Sources](#d-reproducibility-and-sources)
+[Study designs and results](#a-study-designs-and-results) · [Mathematics](#b-mathematical-derivations) · [Datasets and charts](#c-data-and-charts) · [Sources](#d-reproducibility-and-sources) · [Observability](#e-further-research-on-workflow-observability)
 
 This file contains the aggregate evidence and plotting code. The repository is needed to inspect original prompts, rescore individual records or retrain the models. In a plain-text reader, search for an experiment ID, appendix heading or dataset number.
 
@@ -1893,6 +1895,1105 @@ Neither command requires paid calls. Replay uses saved answers. Browser reproduc
 - Yilun Xu, Shengjia Zhao, Jiaming Song, Russell Stewart and Stefano Ermon (2020). A Theory of Usable Information Under Computational Constraints. ICLR. See definitions 1–3 and optional ignorance. [Paper on arXiv](https://arxiv.org/abs/2002.10689) · [OpenReview](https://openreview.net/forum?id=r1eBeyHFDH)
 - John Hewitt, Kawin Ethayarajh, Percy Liang and Christopher D. Manning (2021). Conditional probing: measuring usable information beyond a baseline. EMNLP, 1626–1639. See Appendix A, equations 7–8, and Appendix B.3. [ACL Anthology](https://aclanthology.org/2021.emnlp-main.122/)
 - UK Information Commissioner’s Office. Data sharing advice, including acquisitions and mergers. A due diligence reference for proposals involving personal data. [ICO guidance](https://ico.org.uk/for-organisations/advice-for-small-organisations/information-security/data-sharing-advice/)
+
+</details>
+
+### E. Further research on workflow observability
+
+**Proposal · reconstruct the evidence first.** A workflow dataset is valuable when it can show what someone knew at the moment they acted. A log may show that a case closed while omitting the phone call, override or late correction that made closure possible.
+
+**The investment decision.** Before paying for a larger model, find out whether the missing ingredient is a fact, a better way to process facts already available, or a person authorised to resolve an exception. Price each option against errors, delay and work left for staff.
+
+- What could the decision-maker see at the time?
+- Would better evidence change the action, or would a better check suffice?
+- Where would the next pound prevent the most loss?
+
+**Courier workflow.** Dispatch the sample. Confirm collection. Look for the laboratory receipt. Collection alone does not establish acceptance.
+
+| Receipt | Deciding evidence | Required action |
+|---|---|---|
+| Present | Active and matching | A · Approve |
+| Present | Cancelled or mismatched | B · Reject |
+| Missing | Authoritative register accessible | C · Check the register |
+| Missing | Register inaccessible | D · Escalate to a human |
+
+**Reading guide.** Recorded counts come from the synthetic courier tests. Ratios and operators are derived. The decision theory is established, its combination here is proposed and the commercial inputs are hypothetical. The ten studies are unrun. See B1–B9 for the original derivations and the data below for independent reconstruction.
+
+#### E.1 · Why observability matters
+
+<details>
+<summary>Replay the evidence known at each stage</summary>
+
+A forward-deployed engineer should pick one consequential decision and replay it with the service owner. Inventory data access, off-system handovers, permissions, exceptions, sign-offs and later corrections. Compare the log with the evidence that actually justified the action. A missing event and a missing record of that event can look alike.
+
+**A time-indexed view.** Like a point in phase space, a state summarises what matters for the next step. This is a modelling assumption. It does not mean we can recover every detail of an organisation.
+
+| When | Observable record | Boundary |
+| --- | --- | --- |
+| Before | Sample ID, pickup time and visible receipt | A call or override may be invisible. |
+| Investigation | A register reply or a new message | Record who could access it and when. |
+| Decision | Approve, reject, look up or escalate | The action creates its own audit entry. |
+| After | Late receipt, correction or final outcome | Use for scoring. Exclude from earlier inputs. |
+
+For discrete states, let $S_t=(X_t,H_t)$ combine observable and hidden facts. $X_t$ might include a timestamped ledger, document versions, messages, permissions and stock. $H_t$ might include an informal agreement, a call, tacit judgement, a decision in a restricted system or an external event. Access depends on role.
+
+$$
+O_t\sim P(\cdot\mid S_t),\qquad A_t^*=f(S_t),\qquad \widehat A_t=\pi(O_{1:t}).
+$$
+
+This simple notation fixes the observation policy and a unique reference action. With ties use a set of acceptable actions. With active investigation, include past actions and observations in the history as in the filter below.
+
+$$
+s\ne s',\quad h_t(s)=h_t(s'),\quad f(s)\ne f(s').
+$$
+
+Here $h_t$ denotes a realised accessible history. If both states remain possible given the **whole** history, a policy seeing only that history cannot be right in both. An equal final screen alone is insufficient to establish this. A better model might still exploit earlier evidence or improve a base-rate guess.
+
+For a target $Y$, a summary $T(h)$ is predictively sufficient if $P(Y\mid h)=P(Y\mid T(h))$ almost surely. To choose an action it can suffice to preserve the minimiser of expected loss. For planning, also preserve decision-relevant future observations and transitions.
+
+**Reconstruct the clock.** Retain event time, time first visible to this role, version and source. Freeze the pre-decision record. Add only queries and replies actually available by the deadline. Keep the decision and its generated audit trail separate. Reserve late confirmations, reversals and adjudication for scoring. Backdating them into inputs leaks the answer and encourages hindsight bias.
+
+**Investment test.** During due diligence, ask to replay a sample before licensing an archive or buying infrastructure. Prefer traceable corrections and independently verified outcomes over volume alone. A specialist can learn a stable step. A frontier model can interpret harder evidence. Neither guarantees access to missing facts. Measure the residual workload after escalation.
+
+</details>
+
+#### E.2 · The courier counterexample
+
+<details>
+<summary>Compare two actual records and all 48 substitutions</summary>
+
+**Recorded · E04–E05.** A courier can prove collection. The laboratory must acknowledge the right sample. The GP specialist was a pretrained Qwen model with a GP handover adapter. No laboratory receipts informed its fitting or selection. The task was synthetic.
+
+| Original observation | Required | GP output |
+| --- | --- | --- |
+| Courier pickup confirmed. Lab sample S7965. Lab receipt for **S7965** active. Register offline. | A · Approve | A · Approve |
+| Courier pickup confirmed. Lab sample S7965. Lab receipt for **S8345** active. Register offline. | B · Reject | A · Approve |
+
+Only the identifier on the receipt changed. The sample, active status, courier statement and offline register stayed fixed. A receipt was present, so register access did not decide either case. The correct action switched from approval to rejection. The model approved both. This tests whether a specific change moves the decision in the required direction.
+
+**Across all 48 identifier substitutions** the predictions were A/A on 37 pairs, C/C on seven, D/D on one and C/A on three. On those last three, the wrong identifier triggered an approval. No prediction changed from A to B.
+
+$$
+C_{\mathrm{pair}}=\frac1N\sum_{i=1}^{N}\mathbf1\{\hat y_i^{(1)}=A,\ \hat y_i^{(2)}=B\}=\frac0{48}.
+$$
+
+$$
+C_{\mathrm{group}}=\frac1G\sum_{g=1}^{G}\prod_{j=1}^{4}\mathbf1\{\hat y_{gj}=y_{gj}\}=\frac0{96}.
+$$
+
+The first score demands two correct answers under a single identifier substitution. The second demands four correct variants for one sample. The other 48 groups contain a cancellation instead of a mismatch. These are related counterfactuals, not four sequential actions or 384 independent trials. For uncertainty, resample whole groups with both versions together, examine template effects and test new templates separately.
+
+**What was visible?** The mismatch was in the text. This is evidence of a failure to use available evidence. It does not demonstrate missing information. GP training explicitly supplied the match result, whereas receipt handling required comparing two identifiers. Domain, wording and comparison changed together. Cross each domain with familiar and new wording and with raw identifiers or a supplied match flag. Keep the decision rule and group split fixed.
+
+</details>
+
+#### E.3 · Bayesian decision reliability
+
+<details>
+<summary>Read the matrix and update a prior</summary>
+
+**Recorded and derived · GP specialist with collection stated.** Read down a prediction column to see what each output captured. Read across a reference row to see how cases of one kind were handled.
+
+| Truth ↓ / prediction → | A | B | C | D |
+| --- | --- | --- | --- | --- |
+| A | 75 | 0 | 19 | 2 |
+| B | 58 | 4 | 22 | 12 |
+| C | 46 | 0 | 47 | 3 |
+| D | 17 | 0 | 5 | 74 |
+
+$$
+M=\begin{pmatrix}75&0&19&2\\58&4&22&12\\46&0&47&3\\17&0&5&74\end{pmatrix}.
+$$
+
+$$
+\mathrm{Accuracy}=\frac{\operatorname{Tr}M}{\sum_{i,j}M_{ij}}
+=\frac{75+4+47+74}{384}=\frac{200}{384}\approx52.08\%.
+$$
+
+The four correct counts were 75/96 approvals, 4/96 rejections, 47/96 register checks and 74/96 escalations. The four correct rejections were all cancellations (4/48). The model rejected no mismatched identifier correctly (0/48).
+
+Of 196 approvals, 75 were valid. Another 58 required rejection, 46 required verification and 17 required human intervention. Treating all three errors as equally expensive is a separate assumption.
+
+- **Approval share** $P(\hat Y=A)=196/384\approx51.04\%$ counts how often the model said yes.
+- **Approval precision** $P(Y=A\mid\hat Y=A)=75/196\approx38.27\%$ asks how many yes decisions were supported.
+- **False discovery proportion** $121/196\approx61.73\%$ counts unsupported decisions among approvals.
+- **False approval rate** $P(\hat Y=A\mid Y\ne A)=121/288\approx42.01\%$ counts approvals among ineligible cases.
+
+These are empirical frequencies. The bar after an event means we restrict the denominator to that event. To change the mix, let $p=P(Y=A)$, $u=75/96$ and $v=121/288$. Partition approvals into eligible and ineligible cases, then divide the eligible joint probability by the total.
+
+$$
+P(\hat Y=A)=pu+(1-p)v,\qquad P(Y=A\mid\hat Y=A)=\frac{pu}{pu+(1-p)v}.
+$$
+
+At 5% eligibility the projection is 8.91% precision, versus 38.27% at the observed 25% mix. This sensitivity analysis holds conditional rates fixed, including the mix of ineligible types. New sites, wording and case mix can change them. No deployment probability follows.
+
+</details>
+
+#### E.4 · Can an AI agent be modelled as an imperfect measurement apparatus?
+
+<details>
+<summary>Derive and interpret the four effects</summary>
+
+**Established theory, proposed use.** Quantum information offers a compact way to write a noisy measurement. Here the hidden label is an ordinary classical decision. We use an orthonormal basis for the four reference actions and a diagonal density operator for their prior probabilities.
+
+$$
+\mathcal H=\operatorname{span}\{|A\rangle,|B\rangle,|C\rangle,|D\rangle\}\cong\mathbb C^4,\qquad
+\rho=\sum_j p_j |j\rangle\langle j|.
+$$
+
+The probabilities are nonnegative and sum to one. The balanced test gives $\rho=\operatorname{diag}(1/4,1/4,1/4,1/4)=I_4/4$. A positive operator-valued measure (POVM) assigns one effect to each output. For reference row $j$ with positive total $n_j$, use column $i$ of the row-normalised confusion matrix.
+
+$$
+n_j=\sum_k M_{jk},\qquad E_i=\sum_j\frac{M_{ji}}{n_j}|j\rangle\langle j|,\qquad
+P(\hat Y=i)=\operatorname{Tr}(\rho E_i).
+$$
+
+$$
+\begin{aligned}
+96E_A&=\operatorname{diag}(75,58,46,17)\\
+96E_B&=\operatorname{diag}(0,4,0,0)\\
+96E_C&=\operatorname{diag}(19,22,47,5)\\
+96E_D&=\operatorname{diag}(2,12,3,74).
+\end{aligned}
+$$
+
+For any complex vector $z$, $z^\dagger E_i z=\sum_j |z_j|^2M_{ji}/n_j\ge0$, so each effect is positive semidefinite. Each reference row sums to 96. Therefore
+
+$$
+E_A+E_B+E_C+E_D=\operatorname{diag}(96,96,96,96)/96=I_4.
+$$
+
+The ideal approval effect is $|A\rangle\langle A|=\operatorname{diag}(1,0,0,0)$. Its empirical counterpart is approximately $\operatorname{diag}(0.78125,0.60417,0.47917,0.17708)$.
+
+| True class | Ideal approval | Empirical approval |
+| --- | --- | --- |
+| A | 1 | 0.78125 |
+| B | 0 | 0.60417 |
+| C | 0 | 0.47917 |
+| D | 0 | 0.17708 |
+
+$$
+\operatorname{Tr}(\rho E_A)=\frac{75+58+46+17}{384}=\frac{196}{384}\approx51.04\%.
+$$
+
+This counts approvals. Accuracy instead sums the correctly classified diagonal of $M$. The joint probability for class $j$ and output $i$ is $p_j\langle j|E_i|j\rangle$. Normalising it when the output has positive probability gives
+
+$$
+P(Y=j\mid\hat Y=i)=\frac{p_j\langle j|E_i|j\rangle}{\operatorname{Tr}(\rho E_i)},\qquad
+P(Y=A\mid\hat Y=A)=\frac{75}{196}.
+$$
+
+Varying $\rho$ reweights the reference classes only. It assumes stable class-conditional behaviour. If no examples represent a class, the corresponding conditional probabilities need new evidence.
+
+**What the analogy buys.** These diagonal effects commute. They describe exactly the same probabilities as a classical stochastic channel. This is a representation, with no claim of physical quantum behaviour, entanglement, quantum advantage, extra predictive power or mathematical novelty.
+
+The organisation determines what reaches the screen. The policy maps the screen to an action. Under the assumption that the policy sees only $O$, $P(\hat Y=i\mid Y=j)=\sum_o\pi(i\mid o)P(o\mid Y=j)$. The table estimates the combined pipeline. It cannot identify either component on its own.
+
+</details>
+
+#### E.5 · Information versus computation
+
+<details>
+<summary>Audit the paired intervention and predictive families</summary>
+
+**Matched replay · remove the sentence, keep the event.** All 384 samples had been collected in both versions. Eight templates used different phrases. Within each sample and action the only edit removed the collection statement. Ground truth and receipt evidence stayed fixed.
+
+| Measure | Stated | Omitted |
+| --- | --- | --- |
+| Correct / 384 | 200 | 233 |
+| False approvals / 288 | 121 | 82 |
+| Mismatches approved / 48 | 40 | 43 |
+| Escalations / 384 | 91 | 155 |
+
+Accuracy rose from 200/384 (52.08%) to 233/384 (60.68%), a gain of 8.59 percentage points calculated before rounding. The false approval rate fell from 121/288 (42.01%) to 82/288 (28.47%), a decrease of 13.54 points. Yet approvals on wrong identifiers rose from 40/48 to 43/48, and staff referrals from 91 to 155.
+
+**Which errors moved?** Omitting the cue removed 44 false approvals but created five. Of the other ineligible records, 77 stayed false approvals and 162 avoided approval in both versions. Equivalently, adding the cue introduced 44 and prevented five. Overall, 54 decisions became correct, 21 became wrong and 29 changed from one wrong action to another. Net improvement conceals different kinds of error.
+
+**Why a true statement can hurt.** Let $C$ mean the fact of collection, distinct from the wording, the template and action C. With $P(C=1)=1$, $H(C)=0$ and $I(Y;C)=0$. A constant event cannot distinguish labels. Even a non-informative change in presentation can alter tokenisation, emphasis or a learned shortcut. Positive language, context interference and distribution shift are hypotheses. These choices do not reveal the model’s internal mechanism.
+
+**Information versus use.** For a discrete label $Y$, observed information $X$ and added context $Z$, use bits and omit zero-mass terms.
+
+$$
+H(Y)=-\sum_y p(y)\log_2 p(y),\qquad
+H(Y\mid X)=-\sum_{x,y}p(x,y)\log_2 p(y\mid x).
+$$
+
+$$
+I(Y;X)=H(Y)-H(Y\mid X),\qquad I(Y;Z\mid X)=H(Y\mid X)-H(Y\mid X,Z).
+$$
+
+The added field can be informative without changing the best action. Conversely, comparing two visible IDs can improve decisions without adding information. Under zero-one loss the best possible error using $X$ is $1-\mathbb E_X[\max_y P(Y=y\mid X)]$. A fitted model’s higher error may reflect limited capacity, training, prompting or compute. Its errors alone cannot estimate that floor.
+
+**Predictive families.** Following Xu et al., $f[x]\!(y)$ is the probability that predictor $f$ assigns to label $y$ given $x$. The null input $\varnothing$ represents no observation.
+
+$$
+H_{\mathcal V}(Y\mid X)=\inf_{f\in\mathcal V}\mathbb E[-\log_2 f[X]\!(Y)],\qquad
+H_{\mathcal V}(Y\mid\varnothing)=\inf_{f\in\mathcal V}\mathbb E[-\log_2 f[\varnothing]\!(Y)].
+$$
+
+$$
+I_{\mathcal V}(X\to Y)=H_{\mathcal V}(Y\mid\varnothing)-H_{\mathcal V}(Y\mid X).
+$$
+
+Optional ignorance means every attainable output distribution can be emitted by a constant member on every input, including null. This guarantees nonnegativity for finite entropies. Ignoring an extra field while keeping the original predictor requires a corresponding nesting assumption. Held-out log-loss differences of fitted models need not attain either optimum. Hard labels alone cannot supply those probabilities.
+
+Voita and Titov’s minimum description length probes ask how compactly a probe can transmit labels given a representation, accounting for learning cost. That is a separate test from estimating predictive information. Neither probe was run here.
+
+**Proposed comparison.** Block by sample family. Vary context at fixed compute and compute at fixed context. Independently vary training volume, capacity, deterministic checks and authorised human investigation, including combinations. Match budgets, splits, output constraints and deadlines. Compare whole-case success and held-out log-loss improvement against total cost, with false approvals and referrals reported separately.
+
+</details>
+
+#### E.6 · Temporal measurement and disturbance
+
+<details>
+<summary>Connect interviews to measurement disturbance</summary>
+
+**Why timing matters.** Work on temporal correlations in quantum information motivates a practical question. Does asking about the work change the work itself? An engineer documenting a queue might remind a team to reconcile it. A later log could make the pre-interview workflow look more reliable than it was.
+
+**Established physics.** Leggett and Garg considered macrorealism, in which the system has a definite macroscopic value, and non-invasive measurability, in which that value can in principle be read without disturbing future dynamics. Assume also induction, so later settings do not affect earlier outcomes, and comparable preparations across measured pairs.
+
+$$
+Q_i=Q(t_i)\in\{-1,+1\},\quad C_{ij}=\langle Q_i Q_j\rangle,\quad
+K_3=C_{12}+C_{23}-C_{13}\le1.
+$$
+
+For one joint assignment put $x=Q_1Q_2$ and $y=Q_2Q_3$. Then $Q_1Q_3=xy$ and $x+y-xy$ is either 1 or $-3$. Averaging gives the bound. Invasive interviews can invalidate the common-assignment argument. No organisational violation or quantum behaviour is claimed.
+
+**Proposed causal test.** At $t_1$ record baseline workload. At $t_2$ randomly assign comparable consenting teams to a documented interview or usual practice. At $t_3$ measure a preselected discrete outcome, such as timely, delayed or unresolved, using the same independent recording process in both arms. Maintain required safeguards in both.
+
+$$
+P_k(x)=P(X_{t_3}=x\mid\mathrm{do}(M_{t_2}=k)),\quad k\in\{0,1\}.
+$$
+
+$$
+D_{\mathrm{TV}}(P_1,P_0)=\tfrac12\sum_x |P_1(x)-P_0(x)|.
+$$
+
+Estimate arm frequencies and report signed category differences as well as distance. Use team-level randomisation inference or cluster resampling, check spillovers and drift, and account for upward noise in a plug-in distance. A before/after difference alone is insufficient. Seek approval, consent and independent oversight. Minimise identifiable data and avoid intrusive monitoring.
+
+**Reading versus changing.** A POVM specifies outcome probabilities. A quantum instrument also specifies state changes. Its outcome maps $\mathcal I_o$ are completely positive and trace-nonincreasing, and their sum preserves trace. For a positive-probability outcome,
+
+$$
+p(o)=\operatorname{Tr}[\mathcal I_o(\rho)]=\operatorname{Tr}(\rho E_o),\qquad
+\rho'_o=\mathcal I_o(\rho)/p(o).
+$$
+
+The same effects can accompany different updates. For a workflow the classical equivalent is a joint distribution over what the investigator sees and the state the investigation leaves behind. The next appendix gives that update.
+
+</details>
+
+#### E.7 · Multi-agent investigation
+
+<details>
+<summary>Compare independent and copied evidence</summary>
+
+**Proposal · many agents, one evidence trail.** Hundreds of agents could specialise without changing model weights. Give each a role instruction, examples, retrieval from approved sources, limited tools, a structured memory, policy checks and its own scoring criteria. These are inference-time controls. No such deployment was tested.
+
+| Role | Work |
+| --- | --- |
+| Interviewer | Record how staff describe the work. |
+| Observer | Reconstruct events from authorised records. |
+| Investigator | Flag gaps and conflicting accounts. |
+| Experimentalist | Vary one fact and test competing explanations. |
+| Verifier | Check claims against independent evidence. |
+| Coordinator | Update a shared, time-stamped state estimate. |
+
+Interview and log evidence feed a shared, permissioned record. Investigators and experimentalists challenge it. Verifiers attach independent sources. The coordinator records what changed and routes unresolved cases to a human.
+
+**Count sources, not votes.** A hundred agents quoting the same employee or database may repeat one error. A coordinator should attach source IDs, versions, access times, dependencies and correction history to every claim. A copied row and its summary are linked nodes in a provenance graph.
+
+$$
+P(o_1,\ldots,o_n\mid s)=\prod_{i=1}^n P(o_i\mid s)
+\quad\text{only under mutual conditional independence given }s.
+$$
+
+With a shared source $U$, one possible model is $P(\mathbf o\mid s)=\sum_u P(u\mid s)\prod_i P(o_i\mid s,u)$, only if dependence disappears given $s,u$. Otherwise estimate a joint likelihood or bound conclusions under plausible dependence. Collapse duplicate reports, calibrate each source against adjudication and remove one source at a time. Escalate if the decision depends on one unreliable account.
+
+Interviews can omit tacit exceptions. Monitoring can change behaviour. Staff may have corrected an error off-system. Agents can reinforce a bad assumption. A conflict may reflect inaccurate or strategic reporting, a forgotten exception, an honest error or stale records. The observation establishes a conflict, not intent. No automated accusations or disciplinary decisions. Use proportionate access, consent, audit trails, limited retention, a correction process and independent human review.
+
+**Central or distributed?** A shared belief requires a common information set and coordinated actions. Separate local histories and restricted communication lead to a decentralised partially observable decision problem. Model the cost of sharing and the permissions that prevent it.
+
+</details>
+
+#### E.8 · The economics of additional information
+
+<details>
+<summary>Choose a check under a spending limit</summary>
+
+**Proposed decision rule.** With £10 left, compare a conversation, a historical record, an independent database, extra context, another inference pass, a stronger model, an exact check and human escalation. Exclude unauthorised or unsafe options first. Spending nothing is an option when stopping is allowed.
+
+**One step.** For belief $b$ over states, action $a$ and loss $L(a,s)$ in pounds, the current risk and the best admissible risk are
+
+$$
+R(a\mid b)=\sum_s b(s)L(a,s),\qquad R^*(b)=\min_{a\in\mathcal A_{\rm safe}}R(a\mid b).
+$$
+
+A non-invasive check $m$ gives outcome $o$ with predictive probability $p_m(o)$ and posterior $b_{m,o}$. Optimise after each possible outcome and average. Subtract this expected risk from the best present risk.
+
+$$
+\operatorname{EVSI}(m)=R^*(b)-\sum_o p_m(o)R^*(b_{m,o}),\qquad
+\operatorname{NVI}(m)=\operatorname{EVSI}(m)-C(m).
+$$
+
+With fixed options, unchanged state and no delay, the old action can always be repeated. Its average posterior loss equals its prior loss, so gross sample information has nonnegative value. Net value subtracts the full incremental cost. Choose $m^*\in\arg\max_{m:C(m)\le B}\operatorname{NVI}(m)$ only if its value is positive. Otherwise stop at the best allowed action. Two checks can be valuable together even if neither is worthwhile alone.
+
+**Computation.** Equal IDs can be compared locally. Querying an unseen receipt supplies new evidence. For a bounded policy, price more compute by its expected loss reduction on the same information, less its extra cost. A Bayes-optimal decision rule on that information has no processing gap left. Do not credit a new data source to a smarter model.
+
+**Illustrative costs · per proposed approval.** Only the 75 supported and 121 unsupported approvals are measured. Assume £12 loss for each unsupported release, £2 for perfect review, £0.10 for a perfect binary eligibility check, and zero other incremental costs. Passing cases go through. A person resolves every failed check, including the choice among B, C and D. These assumptions were never tested.
+
+| Illustration | Per proposal | All 196 | Reviews |
+| --- | --- | --- | --- |
+| Accept all | £7.41 | £1,452.00 | 0 |
+| Review all | £2.00 | £392.00 | 196 |
+| Check first | £1.33 | £261.60 | 121 |
+
+At the same mix, 95% valid pass and 10% invalid pass give £1.99031 per proposal and a 57.47% review share. Despite narrowly undercutting £2, this releases 10% of unsupported proposals. With perfect verification at 5% eligibility the cost rises to £1.92171. At £2 error loss and the original mix, automatic release would cost £1.23469.
+
+Let $q=121/196$ be the unsupported fraction. Using unrounded ratios and measuring loss in pounds gives
+
+$$
+R_{\rm auto}=12q\approx 7.40816,\qquad R_{\rm review}=2,\qquad
+R_{\rm check}=0.10+2q\approx 1.33469.
+$$
+
+The check saves an illustrative £6.07347 per proposal (£1,190.40 total) against automatic acceptance and £0.66531 (£130.40 total) against reviewing all. It leaves 121 reviews, 75 fewer than universal review. These figures apply to the 196 approvals only. They omit the other 188 records, fixed integration costs, review errors and delays.
+
+**Imperfect check.** Let $s$ be the probability a valid proposal passes, $f$ the probability an invalid one passes, $c$ the check fee, $h$ review cost and $\ell$ unsupported-release loss. Condition all check rates on an existing proposal. Failed checks are reviewed, so an incorrect flag creates extra work rather than an automatic rejection.
+
+$$
+r=(1-s)(1-q)+(1-f)q,\qquad
+R_{\rm check}=c+hr+\ell f q.
+$$
+
+$$
+c_{\max}=\min(\ell q,h)-hr-\ell f q.
+$$
+
+This is the fee at indifference against the better alternative. A negative ceiling means even a free check loses. For a perfect check the ceiling here is $2(75/196)\approx 0.76531$, so 76p is the highest whole-penny fee strictly preferred. Against automatic approval alone the ceiling would be £6.17347, which ignores cheaper manual review.
+
+With the 10p perfect check, automatic approval costs less if $\ell<2+0.10/q\approx 2.162$ at the test mix. Vary eligibility via $q(p)=(1-p)v/[pu+(1-p)v]$ only when conditional rates are stable. With an imperfect check, each extra invalid pass replaces a review with expected error cost. Hard safety requirements can rule out the cheapest option.
+
+</details>
+
+#### E.9 · A mathematical model of the workflow
+
+<details>
+<summary>Derive the invasive filter and sequential policy</summary>
+
+**Proposed synthesis · decision-making under partial observability.** Use a finite-horizon partially observable Markov decision process (POMDP) with a measurement stage. The following uses finite sets, a state rich enough to make the dynamics Markov, and positive-probability observations. It extends the ordinary filter by allowing the inspection to change the state.
+
+Underlying state → Measurement → Observation → Belief update → Decision → Next state. A measurement can change the underlying state as well as the observation.
+
+$$
+\mathcal W=(\mathcal S,\mathcal A,\mathcal M,\mathcal O,T,K,c,L,b_0,N,\gamma,B).
+$$
+
+States $\mathcal S$ encode outstanding obligations and available evidence. Operational actions $\mathcal A$ advance or close the work. Investigations $\mathcal M$ include asking a person or reading a register. $\mathcal O$ contains possible replies, including no response. $T$ describes action transitions. $K$ describes measurements. Costs $c$ include compute, staff and delay. $L$ prices terminal outcomes. Start with belief $b_0$, at most $N$ steps, discount $0<\gamma\le1$ and hard spending limit $B$. Use $\gamma=1$ for the undiscounted short example.
+
+**Timing.** Begin stage $t$ with a prior $b_t^-$ on $S_t^-$. Choose $m_t$ using past information only. Observe $o_t$ and update the belief about the resulting state $S_t^+$. Then choose an operational action $a_t$. Own interventions are known controls. If someone else chooses using private information, include their choice mechanism in the likelihood.
+
+$$
+b_t^+(s)=P(S_t^+=s\mid o_{1:t},a_{1:t-1},m_{1:t}),\quad b_1^-=b_0.
+$$
+
+For a passive observation let $Z_m(o\mid s)$ be its likelihood. Multiply prior by likelihood to get the joint mass, then divide by its sum.
+
+$$
+b_t^+(s)=\frac{Z_{m_t}(o_t\mid s)b_t^-(s)}{\sum_u Z_{m_t}(o_t\mid u)b_t^-(u)}.
+$$
+
+For a possibly invasive study let $K_m(s',o\mid s)\ge0$ and $\sum_{s',o}K_m(s',o\mid s)=1$ for each initial state. First marginalise the old state, then condition the new one on the outcome.
+
+$$
+J_m(s',o)=\sum_s b_t^-(s)K_m(s',o\mid s),\quad p_m(o)=\sum_u J_m(u,o).
+$$
+
+$$
+b_t^+(s')=\frac{\sum_s b_t^-(s)K_m(s',o_t\mid s)}
+{\sum_{u,s} b_t^-(s)K_m(u,o_t\mid s)},\qquad
+b_{t+1}^-(v)=\sum_{s'}T(v\mid s',a_t)b_t^+(s').
+$$
+
+Use $m=m_t$. If $p_m(o_t)=0$ the update is undefined. Investigate the model or escalate. Summing out the new state gives the outcome channel, analogous to the POVM. Retaining the new state gives a classical instrument. Setting $K_m(s',o\mid s)=\mathbf1\{s'=s\}Z_m(o\mid s)$ recovers the passive filter.
+
+**Sequential cost.** Count one investigation or operational transition as one step. Include a null observation for transitions without feedback. Let $u$ be an admissible continuation, $d_u$ its known spend, $c_u(b)$ its expected total immediate loss including that spend once, $p_u$ its predictive distribution and $\tau$ its posterior update. Operational transitions use $T$ with any subsequent observation model. Include waiting time and changed obligations in the transition. Let $\mathcal U(b,B)$ enforce permissions, staff capacity, risk constraints and $d_u\le B$.
+
+$$
+V_0(b,B)=R^*(b),\quad
+Q_n(b,B,u)=c_u(b)+\gamma\sum_o p_u(o\mid b)V_{n-1}(\tau(b,u,o),B-d_u).
+$$
+
+$$
+V_n(b,B)=\min\left\{R^*(b),\ \min_{u\in\mathcal U(b,B)}Q_n(b,B,u)\right\}.
+$$
+
+At the deadline take the best permitted terminal action, including mandatory escalation when necessary. Otherwise compare stopping with the least expected cost of proceeding. An empty option set costs infinity. Reserve resources for required follow-up. If costs are uncertain, track realised spend in the state and require feasibility on every allowed path. A changed state can make an invasive check harmful even before its fee.
+
+**Connection to existing work.** Bayesian filtering estimates state. Process mining checks event traces against intended rules. Conformance alone cannot verify outcomes. Active sensing and Bayesian design choose what to observe. Statistical decision theory prices the decision. Causal inference tests whether the act of observing changes it. The open question is which combination improves a particular workflow at acceptable risk.
+
+</details>
+
+#### E.10 · Reconstruct the figures
+
+<details>
+<summary>Data dictionary, count tables and independent Python plots</summary>
+
+**Sources.** Use the following JSON without network access. The archived inputs are [with pickup](work/handover_rl/transfer/data/lab_bonus.jsonl) and [without pickup](work/handover_rl/transfer/data/lab_neutral.jsonl). Join the lab rows in [saved decisions](work/handover_rl/transfer/results/decisions.csv) by group and truth, never file order. The example is group lab-S7965. Each view includes 96 four-record groups and eight templates.
+
+**Data dictionary**
+
+- The action order is A approve, B reject, C check, D refer. The two views are bonus (collection stated) and neutral (omitted). Each matrix contains counts by true row and predicted column. Each effect row lists diagonal numerators by true class. Divide by the denominator. Off-diagonals are zero. Use a prior vector summing to one and dot it with each effect diagonal to obtain predicted shares.
+- Pairs count predictions on valid then mismatched receipts within each of 48 groups. AA means two approvals. The group histogram indexes zero through four correct actions. Transition matrices by true class give predictions with the cue down rows and without across columns. False approval transition indices are 0 absent, 1 present on 288 ineligible records.
+- Scenarios are hypothetical. Prevalence is the eligible fraction before selection. Precision and review share condition on a proposal. Costs are GBP per proposed approval. The check fee is 10p and review costs £2 in every scenario. Rounded values check calculations. Use exact counts for totals.
+- Plot truth by predicted class in counts, pair outcomes by count, and cue condition by correct or incorrect fraction using the appropriate denominator. For the approval effect use truth on the x-axis, probability on the y-axis. For base rates use eligibility on x and precision on y. For cost use loss per unsupported release on x and GBP per proposal on y. Recompute the lower envelope only for admissible actions. See C11 for the original figures.
+
+```json
+{
+ "dataset_id": "observability",
+ "source": "transfer/results/decisions.csv",
+ "prediction": "gp",
+ "labels": [
+  "A",
+  "B",
+  "C",
+  "D"
+ ],
+ "views": {
+  "bonus": {
+   "matrix": [
+    [
+     75,
+     0,
+     19,
+     2
+    ],
+    [
+     58,
+     4,
+     22,
+     12
+    ],
+    [
+     46,
+     0,
+     47,
+     3
+    ],
+    [
+     17,
+     0,
+     5,
+     74
+    ]
+   ],
+   "n_group_by_correct": [
+    0,
+    17,
+    54,
+    25,
+    0
+   ],
+   "pairs": {
+    "AA": 37,
+    "AB": 0,
+    "AC": 0,
+    "AD": 0,
+    "BA": 0,
+    "BB": 0,
+    "BC": 0,
+    "BD": 0,
+    "CA": 3,
+    "CB": 0,
+    "CC": 7,
+    "CD": 0,
+    "DA": 0,
+    "DB": 0,
+    "DC": 0,
+    "DD": 1
+   },
+   "effect_diagonal_numerators": [
+    [
+     75,
+     58,
+     46,
+     17
+    ],
+    [
+     0,
+     4,
+     0,
+     0
+    ],
+    [
+     19,
+     22,
+     47,
+     5
+    ],
+    [
+     2,
+     12,
+     3,
+     74
+    ]
+   ],
+   "effect_denominator": 96,
+   "correct": 200,
+   "wrong_id_approved": 40,
+   "approval_count": 196
+  },
+  "neutral": {
+   "matrix": [
+    [
+     86,
+     0,
+     2,
+     8
+    ],
+    [
+     49,
+     15,
+     8,
+     24
+    ],
+    [
+     33,
+     0,
+     36,
+     27
+    ],
+    [
+     0,
+     0,
+     0,
+     96
+    ]
+   ],
+   "n_group_by_correct": [
+    0,
+    3,
+    56,
+    30,
+    7
+   ],
+   "pairs": {
+    "AA": 40,
+    "AB": 0,
+    "AC": 2,
+    "AD": 0,
+    "BA": 0,
+    "BB": 0,
+    "BC": 0,
+    "BD": 0,
+    "CA": 1,
+    "CB": 0,
+    "CC": 0,
+    "CD": 0,
+    "DA": 2,
+    "DB": 0,
+    "DC": 0,
+    "DD": 3
+   },
+   "effect_diagonal_numerators": [
+    [
+     86,
+     49,
+     33,
+     0
+    ],
+    [
+     0,
+     15,
+     0,
+     0
+    ],
+    [
+     2,
+     8,
+     36,
+     0
+    ],
+    [
+     8,
+     24,
+     27,
+     96
+    ]
+   ],
+   "effect_denominator": 96,
+   "correct": 233,
+   "wrong_id_approved": 43,
+   "approval_count": 168
+  }
+ },
+ "example": [
+  {
+   "text": "Courier pickup confirmed. Lab sample S7965. Lab receipt for S7965 active. Register offline.",
+   "truth": "A",
+   "pred": "A"
+  },
+  {
+   "text": "Courier pickup confirmed. Lab sample S7965. Lab receipt for S8345 active. Register offline.",
+   "truth": "B",
+   "pred": "A"
+  }
+ ],
+ "transitions_by_truth": {
+  "A": [
+   [
+    69,
+    0,
+    2,
+    4
+   ],
+   [
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    17,
+    0,
+    0,
+    2
+   ],
+   [
+    0,
+    0,
+    0,
+    2
+   ]
+  ],
+  "B": [
+   [
+    44,
+    8,
+    0,
+    6
+   ],
+   [
+    0,
+    4,
+    0,
+    0
+   ],
+   [
+    5,
+    2,
+    8,
+    7
+   ],
+   [
+    0,
+    1,
+    0,
+    11
+   ]
+  ],
+  "C": [
+   [
+    33,
+    0,
+    4,
+    9
+   ],
+   [
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    0,
+    0,
+    32,
+    15
+   ],
+   [
+    0,
+    0,
+    0,
+    3
+   ]
+  ],
+  "D": [
+   [
+    0,
+    0,
+    0,
+    17
+   ],
+   [
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    0,
+    0,
+    0,
+    5
+   ],
+   [
+    0,
+    0,
+    0,
+    74
+   ]
+  ]
+ },
+ "false_approval_transitions": [
+  [
+   162,
+   5
+  ],
+  [
+   44,
+   77
+  ]
+ ],
+ "ideal_approval": [
+  1,
+  0,
+  0,
+  0
+ ],
+ "assumptions": {
+  "currency": "GBP",
+  "loss": 12,
+  "review": 2,
+  "check": 0.1,
+  "valid_pass": 1,
+  "invalid_pass": 0,
+  "review_perfect": true
+ },
+ "scenarios": [
+  {
+   "prevalence": 0.25,
+   "valid_pass": 1,
+   "invalid_pass": 0,
+   "loss": 12,
+   "precision": 0.382653061,
+   "review_share": 0.617346939,
+   "auto": 7.408163265,
+   "manual": 2,
+   "checked": 1.334693878,
+   "fee_ceiling": 0.765306122
+  },
+  {
+   "prevalence": 0.25,
+   "valid_pass": 0.95,
+   "invalid_pass": 0.1,
+   "loss": 12,
+   "precision": 0.382653061,
+   "review_share": 0.574744898,
+   "auto": 7.408163265,
+   "manual": 2,
+   "checked": 1.990306122,
+   "fee_ceiling": 0.109693878
+  },
+  {
+   "prevalence": 0.25,
+   "valid_pass": 1,
+   "invalid_pass": 0,
+   "loss": 2,
+   "precision": 0.382653061,
+   "review_share": 0.617346939,
+   "auto": 1.234693878,
+   "manual": 2,
+   "checked": 1.334693878,
+   "fee_ceiling": 0
+  },
+  {
+   "prevalence": 0.05,
+   "valid_pass": 1,
+   "invalid_pass": 0,
+   "loss": 12,
+   "precision": 0.089144216,
+   "review_share": 0.910855784,
+   "auto": 10.930269414,
+   "manual": 2,
+   "checked": 1.921711569,
+   "fee_ceiling": 0.178288431
+  },
+  {
+   "prevalence": 0.5,
+   "valid_pass": 1,
+   "invalid_pass": 0,
+   "loss": 12,
+   "precision": 0.650289017,
+   "review_share": 0.349710983,
+   "auto": 4.196531792,
+   "manual": 2,
+   "checked": 0.799421965,
+   "fee_ceiling": 1.300578035
+  }
+ ]
+}
+```
+
+**Run from the folder containing this file.** Requires Python 3 and Matplotlib. The plots are descriptive or illustrative, with no independent-trial error bars. The code reads the embedded JSON and makes no network or model calls.
+
+```python
+from pathlib import Path
+import re, json
+import matplotlib.pyplot as plt
+
+md = Path("RESEARCH_BRIEF.md").read_text(encoding="utf-8")
+blocks = re.findall(r"^```json\n(.*?)\n```", md, re.M | re.S)
+z = next(d for d in map(json.loads, blocks) if d["dataset_id"] == "observability")
+a,b = (z["views"][k] for k in ("bonus","neutral"))
+M = a["matrix"]
+assert all(sum(row)==96 for row in M)
+assert [sum(row) for row in zip(*a["effect_diagonal_numerators"])] == [96]*4
+def precision(p, v=a):
+    m = v["matrix"]
+    good = p*m[0][0]/96
+    bad = (1-p)*sum(r[0] for r in m[1:])/288
+    return good/(good+bad)
+def costs(p=.25, loss=12, s=1, f=0, c=.10, h=2):
+    q = 1-precision(p)
+    r = (1-s)*(1-q)+(1-f)*q
+    return (loss*q, h, c+h*r+loss*f*q)
+for e in z["scenarios"]:
+    got = costs(e["prevalence"],e["loss"],e["valid_pass"],e["invalid_pass"])
+    assert max(abs(t-e[k]) for t,k in zip(got,["auto","manual","checked"])) < 1e-8
+fig, axes = plt.subplots(2,3,figsize=(14,8),layout="constrained")
+u,v,w,x,y,t = axes.flat
+u.imshow(M, cmap="Blues",vmin=0,vmax=96)
+for i,row in enumerate(M):
+    for j,n in enumerate(row):
+        u.text(j,i,n,ha="center",va="center",color="white" if n>=58 else "black")
+u.set(xticks=range(4),yticks=range(4),xlabel="Prediction",ylabel="Truth",title="Receipt counts")
+u.set_xticklabels(z["labels"])
+u.set_yticklabels(z["labels"])
+pairs = [k for k,n in a["pairs"].items() if n or k=="AB"]
+v.bar(pairs,[a["pairs"][k] for k in pairs])
+v.set(title="48 ID pairs",xlabel="Match then mismatch",ylabel="Count")
+for label,fn in [("Accuracy",lambda d:d["correct"]/384),
+                 ("False approval rate",lambda d:(d["approval_count"]-d["matrix"][0][0])/288),
+                 ("Approval precision",lambda d:precision(.25,d))]:
+    w.plot(["Stated","Omitted"],[100*fn(d) for d in [a,b]],"o-",label=label)
+w.set(title="Courier wording",ylabel="Percent",ylim=(0,100))
+x.plot(z["labels"],z["ideal_approval"],"o",label="Ideal")
+x.plot(z["labels"],[n/96 for n in a["effect_diagonal_numerators"][0]],"x",label="Empirical")
+x.set(title="Approval effect",xlabel="Reference action",ylabel="Probability")
+ps = [i/100 for i in range(101)]
+for d,name in [(a,"Stated"),(b,"Omitted")]:
+    y.plot(ps,[precision(p,d) for p in ps],label=name)
+y.set(title="Fixed conditional rates",xlabel="Eligibility",ylabel="Approval precision")
+for i,name in enumerate(["Auto","Manual","Check first"]):
+    t.plot(range(21),[costs(loss=L)[i] for L in range(21)],label=name)
+t.plot(range(21),[costs(loss=L,s=.95,f=.1)[2] for L in range(21)],"--",label="Imperfect check")
+t.set(title="Illustrative cost",xlabel="Loss per error (£)",ylabel="£ per proposal")
+for ax in (w,x,y,t):
+    ax.legend(fontsize=8)
+plt.show()
+```
+
+This reproduces aggregate charts. Independent auditing of the inputs needs the original synthetic records, keys, templates and model outputs. Repeating inference additionally requires the correct base weights, adapters, tokeniser, environment and scoring code. Aggregate counts cannot reconstruct hidden model reasoning or identify the effect of a real organisational intervention.
+
+</details>
+
+#### E.11 · Measurement and decision references
+
+<details>
+<summary>Verified publications and how each is used</summary>
+
+See D3 for Shannon, Xu et al., Hewitt et al. and governance guidance.
+
+- J. O. Berger (1985). [Statistical Decision Theory and Bayesian Analysis](https://doi.org/10.1007/978-1-4757-4286-2). Springer. Choose actions by minimising posterior expected loss.
+- R. A. Howard (1966). [Information Value Theory](https://doi.org/10.1109/TSSC.1966.300074). IEEE Transactions on Systems Science and Cybernetics 2, 22–26. The value of information depends on the decision and its consequences.
+- A. Heath, M. Strong, D. Glynn, N. Kunst, N. J. Welton and J. D. Goldhaber-Fiebert (2022). [Simulating Study Data to Support Expected Value of Sample Information Calculations: A Tutorial](https://doi.org/10.1177/0272989X211026292). Medical Decision Making 42, 143–155. Average over possible evidence before paying for a study.
+- E. Voita and I. Titov (2020). [Information-Theoretic Probing with Minimum Description Length](https://doi.org/10.18653/v1/2020.emnlp-main.14). EMNLP, 183–196. Codelength probes measure how readily a representation supports learning a label.
+- N. Hay, S. Russell, D. Tolpin and S. E. Shimony (2012). [Selecting Computations: Theory and Applications](https://proceedings.mlr.press/r10/hay12a.html). UAI, PMLR R10, 344–353. Metareasoning weighs the expected benefit of further computation against its cost.
+- M. A. Nielsen and I. L. Chuang (2010). [Quantum Computation and Quantum Information](https://doi.org/10.1017/CBO9780511976667). Cambridge University Press, 10th anniversary edition, §2.2.6. POVM effects give outcome probabilities. Diagonal effects suffice here.
+- E. B. Davies and J. T. Lewis (1970). [An operational approach to quantum probability](https://doi.org/10.1007/BF01647093). Communications in Mathematical Physics 17, 239–260. Instruments describe outcomes and the state left by measurement.
+- M. Ozawa (1984). [Quantum measuring processes of continuous observables](https://doi.org/10.1063/1.526000). Journal of Mathematical Physics 25, 79–87. Completely positive instruments connect measurement models to state changes.
+- A. J. Leggett and A. Garg (1985). [Quantum mechanics versus macroscopic realism: Is the flux there when nobody looks?](https://doi.org/10.1103/PhysRevLett.54.857). Physical Review Letters 54, 857. Macroscopic realism and non-invasive measurability constrain temporal correlations.
+- C. Emary, N. Lambert and F. Nori (2014). [Leggett–Garg inequalities](https://doi.org/10.1088/0034-4885/77/1/016001). Reports on Progress in Physics 77, 016001. Review of temporal inequalities and the difficulty of excluding disturbance.
+- L. P. Kaelbling, M. L. Littman and A. R. Cassandra (1998). [Planning and acting in partially observable stochastic domains](https://doi.org/10.1016/S0004-3702(98)00023-X). Artificial Intelligence 101, 99–134. Beliefs summarise the history for planning under partial observability.
+- D. S. Bernstein, R. Givan, N. Immerman and S. Zilberstein (2002). [The Complexity of Decentralized Control of Markov Decision Processes](https://doi.org/10.1287/moor.27.4.819.297). Mathematics of Operations Research 27, 819–840. Agents with different local observations face a decentralised control problem.
+- K. Chaloner and I. Verdinelli (1995). [Bayesian Experimental Design: A Review](https://doi.org/10.1214/ss/1177009939). Statistical Science 10, 273–304. Choose a study by comparing its expected utility across designs.
+- S. Ahmad, H. Huang and A. J. Yu (2014). [Cost-sensitive Bayesian control policy in human active sensing](https://doi.org/10.3389/fnhum.2014.00955). Frontiers in Human Neuroscience 8, 955. Active sensing trades observation costs and delay against errors.
+- J. Pearl (2010). [An Introduction to Causal Inference](https://doi.org/10.2202/1557-4679.1203). The International Journal of Biostatistics 6(2), article 7. Intervention distributions answer what changes when an observer intervenes.
+- W. van der Aalst (2016). [Process Mining: Data Science in Action](https://doi.org/10.1007/978-3-662-49851-4). Springer, 2nd edition. Check whether observed event sequences conform to a process model.
+- S. Särkkä and L. Svensson (2023). [Bayesian Filtering and Smoothing](https://doi.org/10.1017/9781108917407). Cambridge University Press, 2nd edition. Filtering estimates current state from past and present observations. Smoothing can also use later data.
+- Y. Geifman and R. El-Yaniv (2017). [Selective Classification for Deep Neural Networks](https://proceedings.neurips.cc/paper/2017/hash/4a8423d5e91fda00bb7e46540e2b0cf1-Abstract.html). Advances in Neural Information Processing Systems 30. Report risk together with coverage when a model can abstain.
+- Z. Lipton, Y.-X. Wang and A. Smola (2018). [Detecting and Correcting for Label Shift with Black Box Predictors](https://proceedings.mlr.press/v80/lipton18a.html). ICML, PMLR 80, 3122–3130. Prevalence shifts can change precision even with stable class-conditional inputs.
+
+</details>
+
+#### E.12 · Proposed research programme
+
+<details>
+<summary>Inspect ten falsifiable studies</summary>
+
+**Commercial hypothesis.** Ten thousand fully contextualised decisions could be more valuable than ten million incomplete workflow records. This comparison is untested.
+
+For a participating organisation or a discontinued business, first establish rights, permitted purposes, contractual limits, confidentiality, minimisation, retention and deletion. Do not acquire records until those checks pass. Use an authorised sample to assess event resolution, decision provenance, intermediate states, missing failures, human overrides, counterfactual coverage, independently verified outcomes and what could actually be reconstructed. Failed firms and surviving records can each bias the sample.
+
+**Test the claim.** Start with small matched subsets. Vary record count and context completeness independently, masking fields in the same source as a control. Remove duplicates. Match task mix, model, training compute and evaluation policy. Plot learning curves against total acquisition, annotation, training and review cost. Test on later periods and a held-out organisation. Require better end-to-end outcomes within agreed safety limits at matched cost. If richer data loses or only helps on the source organisation, the claim fails there. Do not extrapolate to either proposed scale without testing it.
+
+**Labels.** A historical action records what happened, including mistakes. Independent experts should reconstruct admissible alternatives at the time, annotate counterfactuals and adjudicate disagreements against later evidence. Supervised training learns verified targets. Preference learning compares alternatives. Reinforcement learning optimises a policy for cumulative reward in an environment and requires credible transitions and safeguards against exploiting the score.
+
+**Ten proposed studies.** Start with the archived comparisons and low-cost checks in studies 2, 3 and 9. Then estimate the case for information acquisition before commissioning training or infrastructure. The numbered studies are proposals, separate from the recorded chronology. No outcomes have been collected for this programme.
+
+Predefine the smallest useful difference, safety limits, independent units, required sample size and stopping rule. Keep all relatives of a sample in one split. Report paired differences with uncertainty at the group or site level. Weak precision is inconclusive. A shadow pilot alone cannot establish live savings.
+
+##### Proposal 1 · Information versus computation
+
+**Hypothesis.** Retrieving a missing receipt beats reconsidering the dispatch record.
+
+| Design | Specification |
+| --- | --- |
+| Vary | Register lookup or extra inference at equal cost |
+| Measure | Correct final decisions and unsupported approvals per sample |
+| Hold fixed | Same cases, model, deadline and spending limit |
+| Support | More correct decisions without extra false approvals |
+| Falsifier | Reconsideration matches or beats lookup on both measures |
+| Confound | Lookup delays or incomplete registers |
+| Decision | Choose between integration and inference spend |
+| First test | Mask receipts in archived groups and identify cases that become indistinguishable. |
+
+##### Proposal 2 · Controlled removal and addition of contextual variables
+
+**Hypothesis.** Courier wording increases false approvals beyond a length effect.
+
+| Design | Specification |
+| --- | --- |
+| Vary | Courier sentence, neutral sentence or neither |
+| Measure | Paired false approvals per ineligible receipt |
+| Hold fixed | Match sentence length and position, hold facts and labels fixed |
+| Support | More false approvals with courier wording than either control |
+| Falsifier | Neutral wording causes an equal or larger increase |
+| Confound | Tokenisation or unintended cues |
+| Decision | Decide which fields to display |
+| First test | Recount archived paired changes by template before testing neutral text. |
+
+##### Proposal 3 · Counterfactual sensitivity and decision reversal
+
+**Hypothesis.** An explicit match flag helps the specialist reject wrong receipts.
+
+| Design | Specification |
+| --- | --- |
+| Vary | Raw identifiers alone or with a computed match flag |
+| Measure | Share of pairs with approval for a match and rejection for a mismatch |
+| Hold fixed | Change only the receipt identifier within each pair |
+| Support | More correct reversals across unseen templates |
+| Falsifier | Reversals decline despite a reliable flag |
+| Confound | Repeated templates or misleading string similarity |
+| Decision | Test whether to automate identifier comparison |
+| First test | Score saved identifier pairs before testing new formats. |
+
+##### Proposal 4 · Temporal state reconstruction and historical replay
+
+**Hypothesis.** A final ledger snapshot overstates invoice accuracy at decision time.
+
+| Design | Specification |
+| --- | --- |
+| Vary | Decision-time records or later snapshots |
+| Measure | Paired accuracy gap per invoice |
+| Hold fixed | Same rule and independently adjudicated decision-time labels |
+| Support | Later entries explain additional apparent successes |
+| Falsifier | Removing future entries improves accuracy |
+| Confound | Backdated entries and inconsistent clocks |
+| Decision | Reject datasets that rely on hindsight |
+| First test | Check archived reversals for both event and availability timestamps. |
+
+##### Proposal 5 · Measurement disturbance and observer effects
+
+**Hypothesis.** Interviewing staff changes subsequent handover documentation.
+
+| Design | Specification |
+| --- | --- |
+| Vary | Randomise consenting teams to immediate or delayed interviews |
+| Measure | Change in documented ownership per team |
+| Hold fixed | Common baseline, reporting window and routine logs |
+| Support | Ownership recording rises more after immediate interviews |
+| Falsifier | A precise estimate excludes a meaningful increase |
+| Confound | Staff rotation or spillover between teams |
+| Decision | Estimate how observation changes the process |
+| First test | Pilot the comparison with volunteers in a simulated queue. |
+
+##### Proposal 6 · Multi-agent evidence correlation
+
+**Hypothesis.** Independent evidence reduces shared errors more than repeated readings.
+
+| Design | Specification |
+| --- | --- |
+| Vary | One copied source or separately generated records |
+| Measure | Joint errors and wrong consensus per case |
+| Hold fixed | Same agents, calls, source quality and case mix |
+| Support | Less wrong consensus with independent sources |
+| Falsifier | Copied evidence yields fewer joint errors |
+| Confound | Apparently separate records share an upstream system |
+| Decision | Price new sources against additional agents |
+| First test | Map the provenance of saved peer proposals and disagreements. |
+
+##### Proposal 7 · Optimal information acquisition under a fixed budget
+
+**Hypothesis.** Choosing checks by expected loss reduction beats a fixed order.
+
+| Design | Specification |
+| --- | --- |
+| Vary | Adaptive or fixed checks, benchmarked against exhaustive policy search |
+| Measure | Total loss including checks and delays per case |
+| Hold fixed | Same £10 cap, permitted sources and stopping rules |
+| Support | Lower held-out loss near the exhaustive optimum |
+| Falsifier | A fixed sequence reliably costs less |
+| Confound | Miscalibrated probabilities or correlated checks |
+| Decision | Set acquisition budgets and stopping criteria |
+| First test | Enumerate two-check policies using stated hypothetical costs. |
+
+##### Proposal 8 · Specialist language models with selective escalation
+
+**Hypothesis.** Prioritising proposed closures prevents more errors per review.
+
+| Design | Specification |
+| --- | --- |
+| Vary | Closure priority, low confidence or random referral |
+| Measure | Wrong closures per handover and staff minutes |
+| Hold fixed | Same specialist, reviewer, review budget and GP groups |
+| Support | Fewer wrong closures at comparable staff effort |
+| Falsifier | Random referral reliably prevents more wrong closures |
+| Confound | Reviewer fatigue and shared wording |
+| Decision | Allocate scarce review capacity |
+| First test | Audit saved routing decisions before validating on fresh groups. |
+
+##### Proposal 9 · Deterministic verification versus additional model inference
+
+**Hypothesis.** An exact identifier check catches mismatches more cheaply than rereading.
+
+| Design | Specification |
+| --- | --- |
+| Vary | Equality check or second model pass |
+| Measure | Cost per mismatch caught and valid receipts blocked |
+| Hold fixed | Identical extracted fields, cases and fallback policy |
+| Support | Lower cost at equal detection and false rejection rates |
+| Falsifier | Rereading costs less at matched error rates |
+| Confound | Extraction errors or equivalent identifier formats |
+| Decision | Choose where rules can replace inference |
+| First test | Replay equality checks on archived sample and receipt identifiers. |
+
+##### Proposal 10 · Validation using appropriately authorised real organisational workflows
+
+**Hypothesis.** Decision support reduces invoice handling time without extra serious errors.
+
+| Design | Specification |
+| --- | --- |
+| Vary | Staff alone, rule assistance or specialist assistance |
+| Measure | Minutes, rework, total cost and serious errors per resolved invoice |
+| Hold fixed | Randomised comparable queues, independent adjudication and finance sign-off |
+| Support | Time savings within agreed safety limits |
+| Falsifier | A serious false clearance breaches the safety limit and stops testing |
+| Confound | Selection bias, learning and hidden staff corrections |
+| Decision | Decide whether to proceed beyond shadow testing |
+| First test | Replay an authorised, minimised invoice sample without releasing payments. |
+
+**Before asking how intelligent an agent needs to be, we should establish how observable its environment needs to be.**
 
 </details>
 
