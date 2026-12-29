@@ -479,6 +479,15 @@ footer{margin-top:24px;border-top:1px solid #d7e0dc;padding-top:16px}
 #further-research .obsPlan dl{grid-template-columns:1fr;gap:1px}
 #further-research .obsPlan dd{margin-bottom:6px}
 }
+.liveJump{display:inline-block;font-size:.91rem;font-weight:600;color:var(--a);text-decoration:underline;text-underline-offset:4px;line-height:1.5}
+.questionRow .liveJump{margin-top:12px}
+#labShell:has(#remote:not([hidden])) .labHeader .liveJump{display:none}
+.guest-entry h3{margin:1.25rem 0 .25rem;font-size:1.04rem;color:var(--ink,#102d46)}
+.guest-entry p{margin:.45rem 0}
+.guest-entry .guest-actions{margin:1rem 0 .65rem}
+.guest-entry .caption{font-size:.86rem}
+.guest-entry strong{font-weight:600;color:#153c44}
+@media(max-width:600px){.labHeader .liveJump{font-size:.86rem}.guest-entry .guest-actions>*{width:100%;text-align:center}}
 
 /* Evidence index and zero-based replay charts. */
 .fiGrid{display:grid;grid-template-columns:minmax(185px,23%) minmax(0,1fr);column-gap:clamp(24px,4vw,72px);align-items:start;padding-block:20px 30px;border-top:1px solid var(--line)}
@@ -555,7 +564,8 @@ footer{margin-top:24px;border-top:1px solid #d7e0dc;padding-top:16px}
 </div>
 <div class="questionRow"><div class="storyFlow"><span>Record</span> → <span>Evidence</span> → <span>Decision</span> → <span>Consequence</span></div>
 <h2>I started by defining what counted as a completed case.</h2>
-<p>For each area, I wrote a rule for when to approve, reject, check another source or ask a person. Then I trained a specialist to make that decision from text.</p></div>
+<p>For each area, I wrote a rule for when to approve, reject, check another source or ask a person. Then I trained a specialist to make that decision from text.</p>
+<a class="liveJump" href="#remote">Compare live models and explore ROI <span aria-hidden="true">→</span></a></div>
 </section>
 <div class="lead" id="studyPane" hidden>
 <section><h2 id="conclusion"></h2><p id="meaning"></p>
@@ -582,8 +592,8 @@ footer{margin-top:24px;border-top:1px solid #d7e0dc;padding-top:16px}
 <option value="compare">Compare models and teams</option>
 <option value="replay">Trace a workflow</option>
 <option value="cost">Price a mistake</option>
-<option value="remote">Run with an invitation</option></select></label>
-<div id="modeNote"></div></div>
+<option value="remote">Live comparisons and ROI</option></select></label>
+<div id="modeNote"></div><a class="liveJump" href="#remote">Live comparisons and ROI <span aria-hidden="true">→</span></a></div>
 <div id="local" class="panel" hidden></div>
 <div id="studyBar" hidden>
 <div class="filters">
@@ -621,11 +631,20 @@ footer{margin-top:24px;border-top:1px solid #d7e0dc;padding-top:16px}
 </section>
 <details class="tile"><summary>Case design and review controls</summary><div id="explain"></div><section class="tile" id="peers"></section></details></div>
 <div id="cost" class="panel" hidden><div class="intro"><div><h1>What does a mistake cost?</h1><p>Projection on recorded decisions. Move the incorrect approval slider to change the price of one mistake.</p></div><button class="action" data-preset="budget">Load the GP example</button></div><div id="economy"></div></div>
-<div id="remote" class="panel" hidden><section class="tile" id="privateLab"><div class="guest-entry"><div class="kicker">Live replication &nbsp; / &nbsp; Invitation required</div>
-<h2>Will the result hold on a fresh run?</h2>
-<p>Choose a model or team and run the same 12 synthetic cases again. Compare each decision with the recorded study and see which cases changed.</p>
+<div id="remote" class="panel" hidden><section class="tile" id="privateLab"><div class="guest-entry">
+<div class="kicker">Live API &nbsp; / &nbsp; Invitation required</div>
+<h2>Which system earns its cost?</h2>
+<p>Compare up to <strong>five models or teams</strong> on the same 12 synthetic cases. Set a budget of up to <strong>1,000 API calls</strong> per comparison, including reviews. Each system takes a turn in each round.</p>
 <div class="guest-actions"><a href="https://br-fancy-shape-bgnehsv9-repeat.compute.c-9.eu-central-1.aws.neon.tech/" rel="noreferrer noopener">Open guest experiment →</a><button data-go="compare">Compare recorded runs</button></div>
-<p class="caption">The host pays for each run. A single-use code allows repeated manual launches for 48 hours with no total spending cap. Recorded results are free to explore.</p>
+<p class="caption">The host pays for new runs. Opening the lab, reviewing shared history and changing assumptions start no model calls.</p>
+<h3>Inspect a recorded run</h3>
+<p>Host and guest share the invitation’s run history. Follow running accuracy or plot accuracy against the duration of each 12-case run. Hover for values. Select a point to compare the evidence, expected decision and actual decision at the first failed stage.</p>
+<h3>Test the economics</h3>
+<p>Open a timed <strong>Whole workflow</strong> series and select <strong>Explore returns and break-even costs</strong>. Score the exact path or just the final route. Vary the value of a correct outcome, loss per error and cost per human referral.</p>
+<p>Compare ROI or net USD per second across systems or scenarios. Shading marks losses. Labels show break-even points and changes in the leading model where they occur.</p>
+<details class="storyDetail"><summary>How are returns calculated?</summary>
+<p>Net value equals the value of correct outcomes less error losses, estimated API costs and human review costs. ROI divides net value by API and review spend. Net USD per second divides it by active run time, which excludes staff time.</p>
+<p>Repeated runs reuse fixed cases. Durations are exploratory. Outcomes and timing come from recorded runs, API estimates use study prices and the business assumptions are illustrative. Actual savings remain unmeasured.</p></details>
 </div></section></div></div>
 <div id="sources" class="panel" hidden><div class="intro"><div><h1>Research library</h1><p>Start with the two-page summary. Use the recorded decisions below to check a result, or repeat small-model inference locally.</p></div><a href="Research.pdf?edition=decision-20261229" class="paperLink" target="_blank" rel="noopener">Research summary · 2-page PDF ↗</a></div><div class="studyFiles libraryFiles"><strong>Decision briefings</strong><a href="https://retinapeg.github.io/workflow-lab-demo/EXECUTIVE_BRIEF.md" download="01-For-the-Founder-Executive-Brief.md">Founder · Executive brief · MD</a><a href="https://retinapeg.github.io/workflow-lab-demo/DECISIONS.md" download="02-For-Finance-and-Engineering-Pilot-Decisions.md">Finance and engineering · Pilot decisions · MD</a><a href="https://retinapeg.github.io/workflow-lab-demo/Financial-Considerations.pdf" target="_blank" rel="noopener">Costs and capital allocation · PDF ↗</a><a href="https://retinapeg.github.io/workflow-lab-demo/Further-Research.pdf" target="_blank" rel="noopener">Further research · PDF ↗</a></div><div class="studyFiles libraryFiles"><strong>Supporting evidence</strong><a href="RESEARCH_BRIEF.md?edition=decision-20261229" download="03-For-Researchers-and-AI-Technical-Evidence.md">Researchers and AI · Technical evidence · MD</a><a href="Technical-Research.pdf?edition=technical-20261228b" target="_blank" rel="noopener">Technical research · 12-page PDF ↗</a><a href="Workflow-Lab.pptx?edition=slides-20261229" download>PowerPoint · 7 slides</a></div><p><a class="irNav" href="#further-research">Further research · Evidence or compute? ↓</a></p><div id="researchIndex"></div>
 <details><summary>Transformer internals, equations and original controls</summary>
